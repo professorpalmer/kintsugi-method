@@ -252,9 +252,9 @@ Cell names: s0 = the 2 x 2; KL-tools-3 is 'V5tf' in the records. HS* = 200 entri
 PART 2. The first call of an AppWorld task, Inkling 2 Mini. Counts are first replies with no code block.
 
 (2a) test_challenge, 417 tasks per seed: no code / cut at the cap, per seed (cut replies scored by their content)
-    FP = official weights (run as UD-Q8_K_XL), f16 K/V, 48 GB card: seed 102: 261 of 417 (62.6 %), cut 6; seed 103: 125 of 417 (30.0 %), cut 3; all: 386 of 834 (46.3 %), cut 9
-    P2 = public 2-bit file (UD-Q2_K_XL), our engine, 12 GB card: seed 102: 192 of 417 (46.0 %), cut 14; seed 103: 184 of 417 (44.1 %), cut 12; all: 376 of 834 (45.1 %), cut 26
-    P1 = our map (M2), 12 GB card: seed 102: 64 of 417 (15.3 %), cut 5; seed 103: 31 of 417 (7.4 %), cut 0; all: 95 of 834 (11.4 %), cut 5
+    FP = official weights (run as UD-Q8_K_XL), f16 K/V, 48 GB card: seed 102: 261 of 417 (62.6 %), cut 6; seed 103: 125 of 417 (30.0 %), cut 3; seed 104: 152 of 417 (36.5 %), cut 0; seed 105: 172 of 417 (41.2 %), cut 2; all: 710 of 1668 (42.6 %), cut 11
+    P2 = public 2-bit file (UD-Q2_K_XL), our engine, 12 GB card: seed 102: 192 of 417 (46.0 %), cut 14; seed 103: 184 of 417 (44.1 %), cut 12; seed 104: 169 of 417 (40.5 %), cut 16; seed 105: 227 of 417 (54.4 %), cut 28; all: 772 of 1668 (46.3 %), cut 70
+    P1 = our map (M2), 12 GB card: seed 102: 64 of 417 (15.3 %), cut 5; seed 103: 31 of 417 (7.4 %), cut 0; seed 104: 37 of 417 (8.9 %), cut 2; seed 105: 48 of 417 (11.5 %), cut 2; all: 180 of 1668 (10.8 %), cut 9
 
 (2b) The lines written before the run (seeds [102, 103])
     L1 (the public 2-bit file's rate is 20 % or more; a cut reply counts as code): 350 of 834 = 42.0 % -> PASS
@@ -267,6 +267,11 @@ PART 2. The first call of an AppWorld task, Inkling 2 Mini. Counts are first rep
 (2c) The official weights against the two 12 GB files (report only; plain rule; seeds [102, 103])
     P1 vs FP: by task official weights higher / our map higher 246 / 13, p 6.4e-57; by scenario 118 / 6 of 139, p 4.4e-28; per seed (FP - P1) 102: +197, 103: +94
     FP vs P2: by task 2-bit file higher / official weights higher 108 / 112, p 0.84; by scenario 52 / 51 of 139, p 1; per seed (P2 - FP) 102: -69, 103: +59
+
+(2c2) All seeds (report only; the lines above stay as scored on seeds [102, 103]); plain rule; seeds [102, 103, 104, 105]
+    P1 vs P2, seeds [102, 103, 104, 105]: by task 2-bit file higher / our map higher 324 / 10, p 2.4e-82; by scenario 128 / 0 of 139, p 5.9e-39; per seed (P2 - P1) [128, 153, 132, 179]; t-test over the seeds p 0.0011
+    P1 vs FP, seeds [102, 103, 104, 105]: by task official weights higher / our map higher 298 / 18, p 1.5e-66; by scenario 126 / 1 of 139, p 1.5e-36; per seed (FP - P1) [197, 94, 115, 124]; t-test over the seeds p 0.0097
+    FP vs P2, seeds [102, 103, 104, 105]: by task 2-bit file higher / official weights higher 161 / 121, p 0.02; by scenario 70 / 47 of 139, p 0.042; per seed (P2 - FP) [-69, 59, 17, 55]; t-test over the seeds p 0.64
 
 (2d) test_normal, seed 102, 168 tasks (the replay of the record, and two controls on our map)
     L3 (our map's replay is inside the exact 95 % interval of the record's 50 of 672 at n 168 = [6, 20]): 18 of 168 (10.7 %), cut 1 -> PASS

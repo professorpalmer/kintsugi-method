@@ -1,5 +1,100 @@
 # Changelog
 
+## v1.4 (2026-11-28)
+
+Section 4.10 now goes from the diagnosis of a habit to its lever, and to one repair. The claim of this version: repair at
+the decision point is shown outside the weights; repair inside the weights is open. The results come from studies made
+after v1.3.
+
+### New results
+
+- **The habit card (Table H5):** for each of four habits, the cheapest lever on record, what it buys and what it
+  costs. The prompt first (stripped thinking of earlier turns, the wording of the turn), then the serving stack
+  (reasoning effort, the dropped block given back), then the weights (the slow lever). No lever is a product
+  default, and no row says that a habit is gone.
+- **Inkling 2 Mini, four seeds.** The lines of the first-call confirm pass on a fresh pair of seeds, and a line with
+  the seed as the unit passes. Over four seeds the first reply that the client receives has no code in 42.6 %
+  (official weights), 46.3 % (public 2-bit file) and 10.8 % (M2) of the calls (E8.1).
+- **What the server drops.** By token ids, the model writes its first action in a block shaped like a tool call, and
+  the server's parser drops it because the request declares no tools (E8.2). **A serving-side test** with a test
+  proxy gives the block back: first replies with no code fall from 42.7 % to 1.7 % and from 14.9 % to 0.7 %; on 40
+  full tasks the dead turns fall from 72 to 4, with no weight change. A pass gain is not shown (26 against 29 of
+  40; the pass part missed its line by one task and is open). Found after the fact: the returned code runs in 81 %
+  and 92 % of the cases, but shows output in 13 % and 61 % of the returned blocks (E8.3).
+- **Depth.** On 120 units of the private set, with neutral text in front of the conversation, the shipped file and
+  the candidate map hold their return-turn rates to about 118,000 prompt tokens; the misses of the second-fit file
+  grow (E8.4).
+- **Seed twins.** A new seed of the fits of one group moves a file's count by up to 8 misses of 230 units under rule
+  1 and 11 under rule 2. The lead of the one graft over the shipped file is of that size (E8.5).
+- **A second sealed read.** The control failed again (+2, p 0.69), so the line on four grafts was not read. As a
+  report, the grafts miss less often than their base, and more often when the user names the function. A one-fit
+  control is not stable at this set size (E8.6).
+- **Families of fits.** With four fit draws for each file on a larger development set, the gap of the candidate map
+  shows in the replies that say the tool is absent (7 to 20 against 41 to 60 of 599 units; by entry 78 / 11). Two
+  written size clauses failed it; one was amended after the read, and the sealed half of that set is its test. By a
+  line written first, the general sentence of v1.3 ("a file that is closer to the parent has more of the parent's
+  habit") is withdrawn. After the fact, the grafts lower the replies that ask first, not the absence belief (E8.7).
+- **The cost of stripped thinking.** Free on 216 earlier tool turns of short conversations (194 against 193 OK
+  turns; 192 against 193); not measured on agent tasks (E8.8).
+- **A workaround on the client side: one code tool declared.** With one code tool in the request, no first reply
+  is dead for the official weights (261 of 417 with no tool), for M2 or for the public 2-bit file, by reading words
+  written first. The client must declare the tool AND execute the tool calls: with fenced blocks only it gets 0 of
+  417 from the official weights. One seed, the first call only; no full-task pass rate with the tool (E8.9).
+- **Native tool calls with the tools declared.** On 1,000 single-turn BFCL v3 entries (the official AST checker),
+  M2 and the official weights each pass 889 (paired 30 against 30, p 1.0; difference +0.0 points, 95 % interval
+  -1.5 to +1.5); the public 2-bit file passes 888. By the rule written first: no loss on the native tool channel shown. The first-call habit is a
+  choice of channel, not a loss of tool-call skill (E8.10).
+- **The serving-side test, stage 2 (a new return rule, its first test).** On the tasks whose first reply has a
+  dropped block, returning it as code cuts the dead first replies (90 to 16; 31 to 7), but the return arm passes
+  fewer tasks in both files (62 against 71 of 115; 38 against 41 of 56; not significant). Reading: "not shown". A
+  host fault stopped the test after a random subset of the pairs (E8.12).
+- **One trial of tau3-bench on the 27B release (a description, not a test).** Release v1.2.1, all 278 tasks of
+  the base split, one trial and one seed: 203 / 278 = 0.730 (95 % 0.675-0.779; airline 44 / 50, retail 98 / 114,
+  telecom 61 / 114). 3,402 of 3,404 agent calls are under 16,384 tokens: many-turn tool use with a user, not long
+  context. Comparable only with another pass^1 made the same way; not a leaderboard result (E8.11).
+- **A serving defect found by an independent test (Section 4.11).** With the drafter on and more than one request on
+  a server, 17 of 1,164 answers of another lab's test broke; with one request, none. We found the cause (a
+  recurrent-state cell moved without its saved rollback copies when 3 or more requests share a server with a drafter
+  on); an engine test fails on v1.2.1 and passes on the fix, which shipped in Kintsugi-27B v1.2.2. 0 of 22 of our run
+  families had the conditions, so no published number changes (E8.13, E9.4). The lab's report is not quoted in this
+  version, pending the lab's permission.
+- **A repair outside the weights, confirmed on held-out tasks (tau3-bench, effort xhigh).** A 141-word general rule in the serving
+  layer, written on the development half (58) of the telecom tasks and frozen before its first row, lifts the held-out
+  half from 37 to 50 of 56 (exact one-sided McNemar p 0.0012) and a second seed from 35 to 53; airline and retail do
+  not move (137 against 138 of 164). Hand-overs before a user-side step: 7 to 0 (E8.14).
+- **Its trade (the release guards).** With no person who can act, the rule costs BFCL multi_turn_base tasks (151 to
+  140 of 200, p 0.013, at medium effort), so release v1.2.3 ships it opt-in (off by default). A run of the v1.2.3 package as staged (equal to the published asset) with the rule
+  on: 245 / 278 (labelled: the rule was written on 58 of the telecom tasks) (E8.15).
+- **The designed fits (a negative result).** Two fit objectives designed against the absence belief, four draws each,
+  did not move it out of the spread of the base family (one raised it; one turned the replies into questions); the
+  route closes at this dose. The replay is deterministic on one machine type (4,792 of 4,792 units) (E8.16).
+- **BFCL v3 multi-turn in BF16's exact setup:** 507 against 461 of 800, "above BF16 in the same setup" by the words
+  written first (+46 [+21, +71]); the setup effect is not shown (+2 against the release setup, p 0.91) (E8.17).
+- **Terminal-Bench 2.1, one run with the time limit lifted (a description):** 58 / 89; a candidate habit about
+  timeouts on long shell commands, read after the fact (E8.18).
+- **A blind recount of E8.1-E8.13:** every count and verdict agrees once the same rule is applied; five places are
+  fixed or stated (E8.19). A third blind recount of E8.14-E8.20: every count and verdict agrees; six text changes made (E8.21). On tau3-bench our file with no rule is level with BF16 on all 278 tasks (214 against 216;
+  -0.007 [-0.062, +0.048]) and in each domain, with setup differences that favour BF16 (E8.20).
+
+### Text
+
+- The abstract and the introduction lead with the procedure as diagnosis plus lever. Prior work is cited where the
+  observation is made; the paper claims the instrument and its record, not the observation.
+- The procedure has five steps in two parts; the levers (step 3) were inside step 2 of v1.3.
+- [BFCL] follows the author order of the proceedings.
+- Limitations, Future work, Table 10 (ten new missed lines), Appendix A and the AI-use statement are updated.
+
+### Repository
+
+- New data `data/habits/inkling-serving-units.csv`, `inkling-serving-runs.csv`; seeds 104 and 105 in
+  `data/habits/inkling-firstcall-units.csv`; new script `scripts/v14_habits.py`; lab tables
+  `data/scores/v14-habits-lab.txt`, `v14-recount-lab.txt`, `v14-recount-1128-lab.txt` (the counts of 11-28).
+- `data/habits/inkling-tools-units.csv` (one code tool declared).
+- `data/habits/inkling-bfcl-entries.csv` (native tool calls with tools declared: one line per BFCL entry and arm).
+- `evidence/EVIDENCE.md` sections W8 (E8.1-E8.20) and W9 (E9.4, the public facts of another lab's test); `evidence/LINES.md` section 8; `evidence/ALGORITHM.md` has the
+  habit procedure; `evidence/RELATED.md` has a section for this subject; `README.md` lists what cannot be recomputed
+  here, and why.
+
 ## v1.3 (2026-11-27)
 
 The central result is now decision-point habits (new Section 4.10). The results come from studies made after v1.2.

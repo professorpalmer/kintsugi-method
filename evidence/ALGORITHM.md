@@ -162,6 +162,157 @@ its noise. Otherwise the start stays and the study is reported as negative or ne
 Keep failed lines, rejected repairs and corrections in the public record (the "gold seams"). Report every candidate
 that was measured, not only the winner.
 
+## The habit procedure: one decision at a time (added 2026-11-27, for paper v1.4)
+
+Steps 0 to 7 gate a map on totals. This procedure works on one decision. A *decision-point habit* is a choice that a
+model makes at one kind of turn, at a rate that a count over many entries can measure (paper Section 4.10; evidence
+rows E7.1-E7.19 and E8.1-E8.13). The steps are H1 to H7. The paper orders them in two parts: the diagnosis (H1, H2) and
+the lever (the cheap levers of H4 and H6 first, then H5; the habit card is H7). Rules R7 to R14 came from failures on 2026-11-27 and are part of the
+procedure. Costs are the measured costs of our runs.
+
+### H1. Detect: split a benchmark by turn type
+
+- Input: the per-entry transcripts of two files on one benchmark (a candidate and the reference build, or the parent).
+- Write the class rule first: one class for each turn, or for each failed run. Then count each class for each file,
+  and test each class with the exact sign test on the paired entries.
+- A class found this way is found after the fact. Record how many classes you looked at (ours: 1 of about 10). It is
+  a lead until H2 repeats it.
+- "No class holds the gap" is a result, and it is reported (the Inkling turn split, E7.10).
+- Cost: CPU only. Sources: E7.1, E7.10.
+
+### H2. Freeze and replay: one history, one deciding call
+
+- **Unit.** The one model call that decides the turn, on one recorded history. Keep the exact request body of every
+  call of the live run. A record that does not hold every token of the history cannot be replayed (ours: the
+  benchmark record lost a short text before 63 % of the tool calls, so the histories were made again; E7.2).
+- **Replay.** Send that request to each file again: the same seed, the benchmark's temperature, the prompt cache off.
+- **Validity checks, before any count is read:**
+  - *Token counts.* The prompt token count of every replay equals that of the live call (ours: 200 of 200 and 198 of
+    198).
+  - *A self-repeat.* Run the reference cell again with the same seeds, and once with other seeds. The replay noise F
+    is the larger difference, and at least 2 (ours: 0 of 200 units differ).
+  - *Live against replay.* A file on its own history repeats its live call (expected: 90 % or more of the units;
+    ours: 95.0 % and 89.4 %, across machines).
+  - *The 2 x 2.* Two files on two histories, with the line "the gap reproduces" written first (a size, a p and
+    more than 2 x F). Report whether the gap depends on the history (ours: it does; the reading was "mixed").
+- A turn with no model history (the first call of a task) needs no recorded history: the built request is the whole
+  state. Check that the built request equals the recorded one (ours: 2,014 of 2,014; E7.11).
+- Cost: about 35 minutes for one file on one history on one 12 GB card (about 200 units), against about 9 hours of
+  model time for the benchmark run. The first-call replay: 834 calls in about 70 minutes. Sources: E7.2, E7.11.
+
+### H3. Two miss rules
+
+- Rule 1 is the narrow rule that the lines use (ours: the reply has no tool call). Rule 2 is the strict rule (ours:
+  no call names the returned function). Fix both before the run. A rule that is added after a result is exploratory,
+  and the text says so.
+- Give every count under both rules. Say which results hold under both. A result that holds under one rule only is
+  "suggestive", not shown (E7.9).
+
+### H4. Controls
+
+- **An instrument control on every set.** On each new set of entries, run one comparison whose gap is known (ours:
+  the candidate map against the shipped file), with its own line. If the control fails, no other line of that set is
+  read (E7.15: it held; E7.16: it failed, so the lines of the sealed read were not read).
+- **Seed twins for the noise floor.** Fit the group under test again with other seeds, with nothing else changed, and
+  count each twin on the test set. The *twin range* T is the largest difference in misses between two twins. It is the
+  amount that the count moves from the rounding of a fit alone. Ours (paper v1.4, E8.5): three new fits of one group
+  of 208 projections; a new seed moves a file's count by up to 8 misses of 230 units under rule 1 and 11 under rule
+  2. A twin fit took about 17 GPU minutes, and each twin file one replay cell for each history.
+- **A sealed half, with lines before the read.** Generate fresh entries with the structure of the benchmark, check
+  that they do not overlap the public entries, and split them into a development half and a sealed half. Commit the
+  split seeds before the split. Write the lines for the sealed half after the development result and before the
+  read. Read the sealed half once.
+- **Levers on the frozen turn.** Other wordings of the last user message, the sampler with three or more seeds, the
+  serving options (the thinking of earlier turns, the reasoning effort), and the parent weights in one setup (one
+  card, one engine build). Each has a line or is marked as a report (E7.4-E7.7).
+- **Does the decision cost the task?** A habit read has two parts: is the decision different, and does it cost the
+  task. Test the second part with the task held fixed (runs of one task with and without the event), not with the
+  raw split, which mixes in the difficulty of the tasks (E7.13).
+- Cost: a wording or sampler cell costs one replay cell. The private set of v1.3: 28 replay cells and 7 guard cells
+  on the development half (about 1.7 hours with its live histories), 10 and 3 on the sealed half (about 0.9 hours),
+  on one rented box with eight RTX 4070 Ti SUPER cards. Sources: E7.15, E7.16.
+
+### H5. Locate: tensor copies between two files
+
+- **What it needs.** Two files from the same parent weights, with the same bit layout in the copied groups. Then a
+  copy is byte-exact. Check every built file by tensor hashes against both parents: every named tensor equals the
+  donor's, and every other tensor equals the base's.
+- **Arms.** First the complements (the fits against the other tensors; the kind halves; the layer halves). Then the
+  splits of the half that carries. Write the "carries" rule before any cell: a share of the gap, a p, and the noise
+  rule.
+- **The noise rule.** An arm counts only if its difference to its reference is at least twice the twin range T of H4,
+  and above the replay noise F. Without twins, a difference between two fits has no noise floor (rule R9).
+- **The test of a located group is the reverse copy.** Put the donor's group into the file that has the habit (a
+  graft). A graft is read on the sealed half, with its lines written first (rule R7).
+- Count the tests and say that no correction was made, or make one. Give both miss rules.
+- Our status: on the public entries the fits carry the gap between two same-map files under rule 1, and we report it
+  as suggestive only (E7.9). On a private set the answer is mixed, and a graft chosen on the development half was not
+  confirmed on the sealed half (E7.15, E7.16).
+- Cost: a copy takes under a minute per file (CPU); each arm is one replay cell per history.
+
+### H6. The serving check: what the client receives against what the model samples
+
+- Before you read a habit as a property of the weights, compare the sampled token stream with the fields that the
+  server returns. Count: tokens of (request + returned thinking + returned text) against the completion tokens of the
+  sampled reply. A difference means that the client does not see all that the model wrote.
+- Read the raw continuation of some units with the id of every generated token, and cut it into blocks. Look for a
+  block that the chat parser drops.
+- Ours: the "one sentence and no code" first reply of Inkling 2 Mini is what the client receives. In most such
+  replies the model writes the action in a second block, and the server drops it because the request declares no
+  tools. So a part of the habit can sit in the serving stack (E7.19). The same holds for token caps and parsers
+  (paper Section 4.8). By token ids the dropped block is shaped like a tool call (E8.2).
+- A habit that the serving stack makes is removed in the serving stack, and that is a separate test with its own
+  line. Ours (E8.3): a test proxy gives the dropped block back as code. The dead turns of 40 full tasks fall from 72
+  to 4 with no weight change. A pass gain is not shown, and the pass part missed its line by one task. A larger test
+  with a new return rule (E8.12) cut most dead first replies again, and the return arm passed fewer tasks in both
+  files (not significant): the reading is "not shown". A lever that removes a dead turn can still fail to raise passes.
+  Check what the client then sees, not only that the returned code runs: a returned bare call prints nothing.
+- Cost: CPU for the token count; a few GPU minutes for the block read.
+
+### H7. The habit card: the cheapest lever, what it buys, what it costs
+
+- For each habit write one row: where it shows; the cheapest lever on record; what the lever buys (counts under
+  both miss rules); what it costs; the evidence rows.
+- Order of the levers by cost: the prompt (a wording, a template option), then the serving stack (a parser, a cap,
+  an effort setting), then the weights (a fit or a map, with twins and a sealed read).
+- A cost that is not measured is written as "not measured" or "open". No row says that a habit is gone.
+- Name the serving stack of every count: a lever outside the weights changes what a comparison of weights measures.
+- Ours: paper Table H5 (three habits, two model families).
+
+### Rules added with the habit procedure (2026-11-27)
+
+- **R7. A development lead is a lead, not a result, until the sealed half reads it.** You may choose an arm after a
+  look at the development half. Then write new lines, say in the text that the arm was chosen after the look, and
+  read the sealed half once. Do not pool the two halves for any number (E7.15, E7.16).
+- **R8. Size the set by the effect.** Before the run, write the count difference that you expect on the set and the
+  p that it can reach. A set that can show the known effect only at p near 0.05 gives "not shown at this size", not
+  "absent" (E7.15: a gap of about 15 misses was expected on 230 units).
+- **R9. One fit per file is one draw.** A difference between two files with one bit map can come from the fits or
+  from the rounding of one fit. Do not read it as a property of a fit method until seed twins give the noise floor
+  (H4), and do not rank two sets of fits by one turn of one benchmark.
+
+- **R10. A control needs the same noise floor as the claim.** A control that compares one fit of one file with one
+  fit of another can fail by the rounding of a fit alone. Ours: the control gap was +21, +16 and +2 misses of 230
+  units on three parts of the private set, with a twin noise of 8 to 11. Use several fit draws for each file in the
+  control, or a larger set (E8.5, E8.6).
+- **R11. Read each cue apart.** A graft can lower the misses under one user line and raise them under another. Ours:
+  four grafts miss less under the vague lines and more when the user names the function (E8.6).
+
+- **R12. Read a file as a family of fit draws, and write the size clause with care.** A family is the file with
+  three or more new fits of the group under study. A gap between two files counts when every member of one family
+  is above every member of the other, the gap is large against the range inside a family, and the by-entry test
+  holds. Ours (E8.7): the first two size clauses measured the gap against the range of the HIGHER family, which one
+  high draw makes large; both failed a gap with no overlap and p 1e-13. One clause was amended after the read (the
+  nearest members are apart by the larger range or more). An amended rule is a pass after the fact until a sealed
+  set reads it.
+- **R13. Check a text classifier with blind readers before its count is a score.** Ours (E8.7): the first classifier
+  of "says the tool is absent" had a precision of 0.62 against two readers; the second passed on a fresh sample.
+  A rule-1 miss held two kinds of reply (the absence belief, and "noticed, asks first"), and a graft moved only the
+  second kind.
+- **R14. Measure the cost of a lever on the other turns, with the words of the reading written first.** Ours (E8.8):
+  stripped thinking is free on 216 earlier tool turns of short conversations. Say what the test cannot show (agent
+  tasks, long sessions, free text, long context).
+
 ## Total cost of one pass (measured, rounded)
 
 | Model | Fits | Locate (table) | Candidates + gates | Confirmation | Total |

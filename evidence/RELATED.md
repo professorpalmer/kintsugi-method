@@ -2,7 +2,8 @@
 
 Status: draft in the private repo, 2026-11-21 (cleared for a public version); section 9 added 2026-11-22. Every entry below was checked on 2026-11-21 against the arXiv, proceedings or
 project page given (title, authors, year, venue). Where a venue could not be confirmed, the entry says "preprint".
-Software without a paper is cited as software, with its URL and the date we read it.
+Software without a paper is cited as software, with its URL and the date we read it. Section 10 was added on 2026-11-27 for the
+decision-point habits (paper v1.4); each of its entries was opened that day on the page that it names.
 
 Each entry ends with one sentence on how our method differs ("Ours:").
 
@@ -239,6 +240,222 @@ accuracy for evaluating compressed models. We agree that KL belongs in the evalu
 criterion at about 2.5 bits: in our study maps with 7-11 % lower KL lost recall at depth (Table 1 of the draft). The
 held-out tests decide how far this goes (see evidence/LINES.md; record section STOP RULE): if they find no task loss, the honest reading is
 that KL misranked recall items in our gate set but did not cost tasks on held-out data.
+
+## 10. Added 2026-11-27 for decision-point habits (paper v1.4; each entry checked on 2026-11-27 on the page given)
+
+Every entry of this section was opened on the day named, on the page given, and its title, authors, year and venue
+were read there. Where the page names no venue, the entry says "arXiv preprint". Nothing in this section is from
+memory alone.
+
+### 10.1 Changes from quantization that a total hides
+
+40. **Can Compressed LLMs Truly Act? An Empirical Evaluation of Agentic Capabilities in LLM Compression.** Peijie
+    Dong, Zhenheng Tang, Xiang Liu, Lujun Li, Xiaowen Chu, Bo Li. ICML 2025 (arXiv comment "Accepted by ICML2025 as
+    Poster"). https://arxiv.org/abs/2505.19433
+    A benchmark of agentic abilities under quantization and pruning: 4-bit quantization keeps workflow generation and
+    tool use within 1-3 %, and real-world application accuracy drops by 10-15 %.
+    Ours: we work at about 2.5 bits on one model at a time, and we go below the capability class to one decision at
+    one turn type, with a replay of the frozen call and the parent weights in one setup.
+41. **Flat Score, Amplified Failures: How the Error Budget Masks Damage in Quantized LLM Agents.** Jiwon Jang, Kisu
+    Yang, Heuiseok Lim, Hyunwoo Park. arXiv preprint, 2026. https://arxiv.org/abs/2607.27275
+    Under 4-bit quantization the task score of an agent benchmark stays flat while the agents make more of the
+    tool-name errors that the full-precision model already makes; the benchmark's error budget hides it.
+    Ours: the same reading (a total hides a change in the rate of an error of the parent), found from the other
+    side: at one turn type our 2.47-bit build makes the parent's error less often, and we test where the rate comes
+    from by tensor copies.
+42. **Compression Breaks Discipline: Quantization Increases Missed Tool Calls in Small Language Models, but Not
+    Mid-Size Ones.** Muhammad Roshaan, Muhammad Aaliyan, Saifullah Bin Zubair. Poster at the NeurIPS 2026 workshop
+    "SLM-Agents: 1st Workshop on SLMs for Agentic Systems". https://neurips.cc/virtual/2026/171153
+    4-bit quantization raises missed required tool calls in a 1.7B model (6.0 % to 17.3 %) and not in a 4B model.
+    Ours: the closest result to our return-turn miss; we count the miss on a frozen history under two miss rules,
+    for a 27B model at about 2.5 bits, and the direction in our files is not one direction (the shipped build misses
+    less than the parent, and our candidate maps miss as often as the parent).
+43. **Right Tool, Wrong Arguments: Permission Drift in Quantized Tool-Calling LLMs.** Sivadinesh Ponrajan, Monik Raj
+    Behera, Thorsteinn S Rögnvaldsson, Prayag Tiwari. Poster at the NeurIPS 2026 workshop "Who Verifies the Agents?
+    Toward Reliable Agent Development". https://neurips.cc/virtual/2026/173065
+    Aggregate function-calling scores stay stable at 4 bits while up to 13.5 % of the single decisions change, some
+    of them across a permission boundary.
+    Ours: also per-decision changes under a stable total; we read one decision type (a returned tool that is not
+    called) and add levers, a parent control and a locate step.
+44. **Beyond Accuracy: How Quantization Affects Coding Agents.** Areej Mehboob, Muhammad Ali Shafique, Muhammad Usman
+    Qadeer, Hamza Farooq. NeurIPS 2026 Workshop on Small Language Models for Agentic Systems (arXiv comment).
+    https://arxiv.org/abs/2611.02368
+    4-bit quantization leaves the final accuracy of coding agents without a significant loss and changes the solve
+    paths, the tool use and the failure modes.
+    Ours: the same point for agent benchmarks; our coding evidence is a description of single runs only, and our
+    measured work is on tool-return and first-call decisions.
+45. **Quantization Thresholds Replicate, Failure Modes Do Not: A Three-Model Study of Agentic Tool Use in Polish from
+    8-bit to 2-bit.** Jakub Prejzner. arXiv preprint, 2026. https://arxiv.org/abs/2609.32042
+    Three models lose agentic tool use between 3 bits and 2 bits, with different failure patterns for each model;
+    some smaller results do not hold under a multiplicity correction.
+    Ours: we work inside that range (2 and 3 bits per projection) and ask which projections hold a decision; we also
+    report our tests without a correction and say so.
+46. **Decoding Compressed Trust: Scrutinizing the Trustworthiness of Efficient LLMs Under Compression.** Junyuan Hong,
+    Jinhao Duan, Chenhui Zhang, Zhangheng Li, Chulin Xie, Kelsey Lieberman, James Diffenderfer, Brian Bartoldson, Ajay
+    Jaiswal, Kaidi Xu, Bhavya Kailkhura, Dan Hendrycks, Dawn Song, Zhangyang Wang, Bo Li. ICML 2024 (arXiv comment
+    "Accepted to ICML'24"). https://arxiv.org/abs/2403.15447
+    Compression changes trust dimensions that task accuracy does not show; moderate quantization can improve some,
+    and 3-bit quantization lowers them.
+    Ours: a behaviour that moves under compression in either direction; ours is an agent decision, counted by replay.
+47. **Characterising Bias in Compressed Models.** Sara Hooker, Nyalleng Moorosi, Gregory Clark, Samy Bengio, Emily
+    Denton. arXiv preprint, 2020. https://arxiv.org/abs/2010.03058
+    Pruning and quantization keep the top-line accuracy and put large errors on a small subset of examples.
+    Ours: the same structure for agent turns: the change sits in one turn type, and we give a procedure to find it.
+48. **A Comprehensive Evaluation of Quantization Strategies for Large Language Models.** Renren Jin, Jiangcun Du,
+    Wuwei Huang, Wei Liu, Jian Luan, Bin Wang, Deyi Xiong. Findings of ACL 2024 (arXiv comment "ACL 2024 Findings").
+    https://arxiv.org/abs/2402.16775
+    4-bit models are close to the unquantized ones, and perplexity can serve as a proxy on most of their benchmarks.
+    Ours: at about 2.5 bits the average error did not rank our maps on agent work, and one decision moved by a wide
+    margin with the lower-KL file further from its parent.
+
+### 10.2 Tool-use and function-calling evaluation
+
+49. **The Berkeley Function Calling Leaderboard (BFCL): From Tool Use to Agentic Evaluation of Large Language
+    Models.** Shishir G. Patil, Huanzhi Mao, Fanjia Yan, Charlie Cheng-Jie Ji, Vishnu Suresh, Ion Stoica, Joseph E.
+    Gonzalez. ICML 2025, PMLR 267:48371-48392. https://proceedings.mlr.press/v267/patil25a.html
+    (The author order is that of the proceedings page and of the conference page. The BibTeX entry on the project
+    page, https://gorilla.cs.berkeley.edu/leaderboard.html, puts Ji before Yan.)
+    The benchmark of our return-turn study (v3 multi-turn, category miss_func).
+    Ours: we do not add a benchmark; we split its multi-turn category by turn type and replay one turn.
+50. **tau-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains.** Shunyu Yao, Noah Shinn, Pedram
+    Razavi, Karthik Narasimhan. arXiv preprint, 2024. https://arxiv.org/abs/2406.12045
+    Multi-turn agent tasks with a simulated user, domain tools and policy rules, and a reliability measure over
+    repeated trials (pass^k).
+    Ours: we also count over repeats (seeds) and treat the runs of one seed as a cluster; our unit is one frozen
+    decision, not a whole task.
+51. **ToolLLM: Facilitating Large Language Models to Master 16000+ Real-world APIs.** Yujia Qin, Shihao Liang, Yining
+    Ye, Kunlun Zhu, Lan Yan, Yaxi Lu, Yankai Lin, Xin Cong, Xiangru Tang, Bill Qian, Sihan Zhao, Lauren Hong, Runchu
+    Tian, Ruobing Xie, Jie Zhou, Mark Gerstein, Dahai Li, Zhiyuan Liu, Maosong Sun. arXiv preprint, 2023.
+    https://arxiv.org/abs/2307.16789
+    A tool-use instruction dataset over real APIs, a search-based reasoning method and an automatic evaluator.
+    Ours: we evaluate compressed files of one model on existing benchmarks and train nothing.
+52. **ToolSandbox: A Stateful, Conversational, Interactive Evaluation Benchmark for LLM Tool Use Capabilities.** Jiarui
+    Lu, Thomas Holleis, Yizhe Zhang, Bernhard Aumayer, Feng Nan, Felix Bai, Shuang Ma, Shen Ma, Mengyu Li, Guoli Yin,
+    Zirui Wang, Ruoming Pang. arXiv preprint, 2024. https://arxiv.org/abs/2408.04682
+    Tool use with a world state that the calls change, dependencies between tools, a simulated user and checkpoints
+    inside a dialogue.
+    Ours: the return turn is a state change of the tool list itself; we hold the dialogue fixed and vary the file.
+53. **MINT: Evaluating LLMs in Multi-turn Interaction with Tools and Language Feedback.** Xingyao Wang, Zihan Wang,
+    Jiateng Liu, Yangyi Chen, Lifan Yuan, Hao Peng, Heng Ji. ICLR 2024 (arXiv comment). https://arxiv.org/abs/2309.10691
+    Tasks solved over several turns with tools and with feedback in natural language.
+    Ours: our wording ladder is a controlled form of feedback at one turn: one user line changes, and the history
+    stays byte-equal.
+54. **When2Call: When (not) to Call Tools.** Hayley Ross, Ameya Sunil Mahabaleshwarkar, Yoshi Suhara. NAACL 2025,
+    pages 3391-3409. https://aclanthology.org/2025.naacl-long.174
+    A benchmark of the decision to call a tool, to ask, to decline or to answer without one.
+    Ours: the return turn is the mirror case: the tool is now there, and the model still declines; we measure how
+    that rate moves between compressed files of one model.
+55. **Can Tool-augmented Large Language Models be Aware of Incomplete Conditions?** Seungbin Yang, ChaeHun Park, Taehee
+    Kim, Jaegul Choo. arXiv preprint, 2024. https://arxiv.org/abs/2406.12307
+    Models often call tools when the right tool is missing or the information is not enough.
+    Ours: the turn before our return turn is this case (a held-back tool); our habit is at the next turn, when the
+    tool comes back.
+
+### 10.3 Multi-turn tool state and beliefs that the context has overtaken
+
+56. **Towards Reliable Benchmarking: A Contamination Free, Controllable Evaluation Framework for Multi-step LLM
+    Function Calling.** Seiji Maekawa, Jackson Hassell, Pouya Pezeshkpour, Tom Mitchell, Estevam Hruschka. ICLR 2026
+    (arXiv comment). https://arxiv.org/abs/2509.26553
+    Generated multi-step function-calling tasks; strong models make valid calls and carry wrong or outdated argument
+    values across steps, and a restatement of the values helps.
+    Ours: an outdated belief about the tool list, not about an argument value; our generated private set has the
+    same purpose (no contamination) and a sealed half.
+57. **LLMs Get Lost In Multi-Turn Conversation.** Philippe Laban, Hiroaki Hayashi, Yingbo Zhou, Jennifer Neville.
+    arXiv preprint, 2025. https://arxiv.org/abs/2505.06120
+    Models do worse over several turns than in one turn: they make early assumptions, rely on them and do not
+    recover.
+    Ours: the mechanism that our misses state in words (the model keeps its earlier view of its tools); we show that
+    the rate of it differs between compressed files and falls when the thinking of earlier turns is stripped.
+58. **Adaptive Chameleon or Stubborn Sloth: Revealing the Behavior of Large Language Models in Knowledge Conflicts.**
+    Jian Xie, Kai Zhang, Jiangjie Chen, Renze Lou, Yu Su. ICLR 2024 (Spotlight; arXiv comment).
+    https://arxiv.org/abs/2305.13300
+    When external evidence conflicts with what a model holds, the model can accept it, and it also shows a strong
+    confirmation bias.
+    Ours: the conflict in our turn is between the model's own earlier statements in the dialogue and the new tool
+    block; we measure it as a miss rate on a frozen call.
+59. **Understanding and Mitigating Hallucination Escape in Tool-Using LLM Agents.** Peigui Qi, Kunsheng Tang, Yide
+    Song, Weiming Zhang, Nenghai Yu. arXiv preprint, 2026. https://arxiv.org/abs/2610.04409
+    A fix for tool-selection errors in one tool configuration raises them in others; the cause is a conflict between
+    the model's built-in tool tendencies and the current configuration.
+    Ours: our records show the same kind of trade between files (fewer misses of one kind, more of another), and we
+    list it as an open question for any repair.
+60. **Callability Is Not Operability: Controlled Interface Interventions for LLM Agents.** Zihao Wang. arXiv preprint,
+    2026. https://arxiv.org/abs/2608.23628
+    A valid tool call can still leave an agent without the information for its next step; the paper varies only the
+    tool interface, with the task, the model and the failure held fixed.
+    Ours: our serving check is the same design on the reply side: we hold the model fixed and ask what the server
+    returns of what the model wrote.
+
+### 10.4 Seeds, error bars and held-out checks in agent evaluation
+
+61. **Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations.** Evan Miller. arXiv preprint,
+    2024. https://arxiv.org/abs/2411.00640
+    Treats evaluations as experiments: uncertainty to quantify, models to compare and designs to plan.
+    Ours: the same view, applied to agent runs: the runs of one seed share one random stream and are one cluster
+    (found in our own data), and our rule R8 plans the size of a habit set from the effect.
+62. **AI Agents That Matter.** Sayash Kapoor, Benedikt Stroebl, Zachary S. Siegel, Nitya Nadgir, Arvind Narayanan.
+    arXiv preprint, 2024. https://arxiv.org/abs/2407.01502
+    Agent benchmarks have weak held-out sets and no standard evaluation, so reported gains can be overfit.
+    Ours: a sealed half that is read once, with lines written first, inside one project; our one sealed read did not
+    confirm the lead of the development half, and we report it.
+63. **Deep Reinforcement Learning that Matters.** Peter Henderson, Riashat Islam, Philip Bachman, Joelle Pineau, Doina
+    Precup, David Meger. AAAI 2018 (arXiv comment). https://arxiv.org/abs/1709.06560
+    Reported results vary widely with seeds and non-determinism; without significance measures, gains cannot be told
+    from noise.
+    Ours: the same problem at two levels: the seed of an agent run, and the seed of a fit (one fit per file is one
+    draw; rule R9).
+64. **Deep Reinforcement Learning at the Edge of the Statistical Precipice.** Rishabh Agarwal, Max Schwarzer, Pablo
+    Samuel Castro, Aaron Courville, Marc G. Bellemare. NeurIPS 2021 (Outstanding Paper Award; arXiv comment).
+    https://arxiv.org/abs/2108.13264
+    With few runs, report interval estimates and robust aggregates in place of point scores.
+    Ours: we report per-seed differences, a design-effect test and cluster-robust intervals for agent totals, and
+    exact paired tests by entry for habit counts.
+
+### 10.5 Localisation by patching: the closest relatives of the tensor-copy step
+
+65. **Locating and Editing Factual Associations in GPT.** Kevin Meng, David Bau, Alex Andonian, Yonatan Belinkov.
+    NeurIPS 2022 (arXiv comment). https://arxiv.org/abs/2202.05262
+    Causal tracing finds the mid-layer modules that carry a fact, and a rank-one edit of those weights changes it.
+    Ours: we also go from a behaviour to a group of weights, but by whole-tensor copies between two compressed files
+    of one parent, not by a trace of activations; our located groups are suggestive only, and we edit nothing.
+66. **Towards Best Practices of Activation Patching in Language Models: Metrics and Methods.** Fred Zhang, Neel Nanda.
+    ICLR 2024 (arXiv comment). https://arxiv.org/abs/2309.16042
+    The metric and the corruption method change what activation patching localises.
+    Ours: the same sensitivity in our step: our locate result depends on the miss rule, and we give both.
+67. **Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small.** Kevin Wang,
+    Alexandre Variengien, Arthur Conmy, Buck Shlegeris, Jacob Steinhardt. arXiv preprint, 2022.
+    https://arxiv.org/abs/2211.00593
+    A circuit of 26 attention heads for one behaviour, found by causal interventions.
+    Ours: far coarser units (200 projections at a time) on a model at 2-3 bits; we claim a place, not a circuit.
+68. **Editing Models with Task Arithmetic.** Gabriel Ilharco, Marco Tulio Ribeiro, Mitchell Wortsman, Suchin Gururangan,
+    Ludwig Schmidt, Hannaneh Hajishirzi, Ali Farhadi. ICLR 2023 (arXiv comment). https://arxiv.org/abs/2212.04089
+    The weight difference between a fine-tuned model and its base is a vector that can be added or negated to steer
+    behaviour.
+    Ours: our two files differ by fits of the same weights, not by training, and trellis codes cannot be added; so we
+    copy whole tensors, and the question is which group carries a difference.
+69. **Layer Swapping for Zero-Shot Cross-Lingual Transfer in Large Language Models.** Lucas Bandarkar, Benjamin
+    Muller, Pritish Yuvraj, Rui Hou, Nayan Singhal, Hongjiang Lv, Bing Liu. ICLR 2025 (Spotlight; arXiv comment and
+    journal reference). https://arxiv.org/abs/2410.01335
+    Two fine-tuned models of one base are merged by a swap of their top and bottom layers.
+    Ours: the nearest operation to our copy step (layers moved between two siblings of one base); we use it to
+    locate and to test a graft of a habit, and our one sealed read did not confirm the graft.
+70. **Are All Layers Created Equal?** Chiyuan Zhang, Samy Bengio, Yoram Singer. JMLR 2022 (arXiv comment).
+    https://arxiv.org/abs/1902.01996
+    Resets single layers of a trained network to their initial or random values and sorts layers into robust and
+    critical.
+    Ours: the same kind of test (replace the tensors of one group, measure the output) with a second fit as the
+    replacement and a habit count as the measure.
+71. **Revisiting Model Stitching to Compare Neural Representations.** Yamini Bansal, Preetum Nakkiran, Boaz Barak.
+    arXiv preprint, 2021. https://arxiv.org/abs/2106.07682
+    Joins the lower layers of one network to the upper layers of another through a small trained layer.
+    Ours: our files share one parent, so no stitching layer is needed and the copy is byte-exact; that is also the
+    condition that limits the step to sibling files.
+
+**Where this version stands against 10.1.** Several groups have now reported that an agent total can hide changes
+in single decisions under quantization (entries 40-45). We do not claim that observation as new. What this paper
+adds is a procedure on one decision (a replay of the frozen call with validity checks, two miss rules, a parent
+control in one setup, a sealed private half) at about 2.5 bits on a 27B model, a case where the compressed build shows
+the parent's habit less often, and a plain record of what did not replicate.
 
 ## Positioning (one paragraph for the draft)
 

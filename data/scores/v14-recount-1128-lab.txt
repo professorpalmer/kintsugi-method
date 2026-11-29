@@ -1,0 +1,79 @@
+PART 14. The tool rule r1 on tau3-bench (lab record of the fix study; tau3-bench v1.0.1 base split, 1 trial)
+  split: DEV 58, HELD-OUT 56, overlap 0
+  x    airline       files  4; tasks  50; pass  43 (0.860); trial seeds {626729: 50}; ends {'user_stop': 50}
+  x    retail        files  4; tasks 114; pass  95 (0.833); trial seeds {626729: 114}; ends {'user_stop': 114}
+  x    dev           files  4; tasks  58; pass  39 (0.672); trial seeds {626729: 58}; ends {'user_stop': 58}
+  x    heldout       files  4; tasks  56; pass  37 (0.661); trial seeds {626729: 56}; ends {'user_stop': 56}
+  x    heldout-s301  files  4; tasks  56; pass  35 (0.625); trial seeds {418104: 56}; ends {'user_stop': 56}
+  xr1  airline       files  4; tasks  50; pass  41 (0.820); trial seeds {626729: 50}; ends {'user_stop': 50}
+  xr1  retail        files  4; tasks 114; pass  96 (0.842); trial seeds {626729: 114}; ends {'user_stop': 114}
+  xr1  dev           files  7; tasks  58; pass  54 (0.931); trial seeds {626729: 58}; ends {'user_stop': 58}
+  xr1  heldout       files  4; tasks  56; pass  50 (0.893); trial seeds {626729: 56}; ends {'user_stop': 56}
+  xr1  heldout-s301  files  4; tasks  56; pass  53 (0.946); trial seeds {418104: 56}; ends {'user_stop': 56}
+  pair dev: M (xhigh) 39, L (xhigh + r1) 54; L only 16, M only 1; exact McNemar one-sided p 0.00014, two-sided 0.00027
+  pair heldout: M (xhigh) 37, L (xhigh + r1) 50; L only 15, M only 2; exact McNemar one-sided p 0.0012, two-sided 0.0023
+  pair heldout-s301: M (xhigh) 35, L (xhigh + r1) 53; L only 18, M only 0; exact McNemar one-sided p 3.8e-06, two-sided 7.6e-06
+  pair airline + retail (164 tasks): M 138, L 137; L only 11, M only 12; two-sided p 1.00
+  two seeds, HELD-OUT 56 x 2: L 103, M 72; per task L - M: {0: 30, 1: 21, 2: 5}; sign test 26 / 0, one-sided p 1.5e-08
+  classes x dev s300: failed 19; class A 15; class B 7
+  classes x heldout s300: failed 19; class A 12; class B 7
+  classes xr1 dev s300: failed 4; class A 2; class B 0
+  classes xr1 heldout s300: failed 6; class A 3; class B 0
+  all 278, seed 300, x: 214 / 278 = 0.770 (95 % Wilson 0.717-0.815)
+  all 278, seed 300, xr1: 241 / 278 = 0.867 (95 % Wilson 0.822-0.902)
+  release run v1.2.3, rules on, --seed 1128, airline: files 4; tasks 50; pass 40; trial seeds {78522: 50}; ends {'user_stop': 50}
+  release run v1.2.3, rules on, --seed 1128, retail: files 4; tasks 114; pass 98; trial seeds {78522: 114}; ends {'user_stop': 114}
+  release run v1.2.3, rules on, --seed 1128, telecom DEV: files 4; tasks 58; pass 56; trial seeds {78522: 58}; ends {'user_stop': 58}
+  release run v1.2.3, rules on, --seed 1128, telecom HELD-OUT: files 4; tasks 56; pass 51; trial seeds {78522: 56}; ends {'user_stop': 55, 'too_many_errors': 1}
+  release run, all: 245 / 278 = 0.881 (95 % Wilson 0.838-0.914)
+
+PART 14b. BF16 paired by task with arm M (effort xhigh, no rule, seed 300) on all 278 tasks (lab record, data/bf16/results)
+  airline: n 50; K 43, BF16 39; K only 7, BF16 only 3; McNemar two-sided p 0.34; K - BF16 +0.080 [-0.045, +0.207] (with a corrected phi [-0.051, +0.212]); BF16 ends {'user_stop': 50}
+  retail: n 114; K 95, BF16 93; K only 14, BF16 only 12; McNemar two-sided p 0.85; K - BF16 +0.018 [-0.071, +0.106] (with a corrected phi [-0.073, +0.108]); BF16 ends {'user_stop': 114}
+  telecom: n 114; K 76, BF16 84; K only 8, BF16 only 16; McNemar two-sided p 0.15; K - BF16 -0.070 [-0.153, +0.013] (with a corrected phi [-0.154, +0.015]); BF16 ends {'user_stop': 114}
+  all: n 278; K 214, BF16 216; K only 29, BF16 only 31; McNemar two-sided p 0.90; K - BF16 -0.007 [-0.062, +0.048]
+
+PART 15. The v1.2.3 guards: rules OFF against ON on one box (lab record of the release study)
+  G3b multi_turn_base: 200 entries; OFF 151, ON 140; ON only 3, OFF only 14; sign p 0.0127
+  G2 single-turn AST: 1000 entries; OFF 938, ON 933; ON only 9, OFF only 14; sign p 0.40
+  G1 the return turn, 398 units, A (absence belief): OFF 36, ON 28 (-8); ON only 22, OFF only 30, p 0.33
+  G1 the return turn, 398 units, Q (asks first): OFF 26, ON 33 (+7); ON only 14, OFF only 7, p 0.19
+  G1 the return turn, 398 units, rule 1 (no call): OFF 67, ON 70 (+3); ON only 40, OFF only 37, p 0.82
+  G1 the return turn, 398 units, rule 2: OFF 115, ON 105 (-10); ON only 32, OFF only 42, p 0.30
+  G1 the return turn, 398 units, H (returned function called): OFF 283, ON 293 (+10); ON only 42, OFF only 32, p 0.30
+
+PART 16. The dose arms on the larger development set (second box; the study's classifier v2; all 300 entries)
+  S (shipped): units [599, 599, 599, 599]; A [20, 7, 14, 15] (mean 14.0, range 13); Q [78, 85, 80, 89] (mean 83.0, range 11); rule 1 [111, 103, 113, 114] (mean 110.2, range 11); rule 2 [140, 123, 131, 138] (mean 133.0, range 17)
+  F (KL-tools-3): units [599, 599, 599, 599]; A [55, 45, 41, 60] (mean 50.2, range 19); Q [71, 103, 84, 106] (mean 91.0, range 35); rule 1 [153, 168, 143, 184] (mean 162.0, range 41); rule 2 [179, 186, 164, 209] (mean 184.5, range 45)
+  U (E3-U on KL-tools-3): units [599, 599, 599, 599]; A [98, 40, 96, 64] (mean 74.5, range 58); Q [100, 96, 77, 72] (mean 86.2, range 28); rule 1 [221, 162, 211, 160] (mean 188.5, range 61); rule 2 [240, 182, 230, 180] (mean 208.0, range 60)
+  R (E3-R on KL-tools-3): units [599, 599, 599, 599]; A [60, 13, 30, 6] (mean 27.2, range 54); Q [105, 128, 103, 127] (mean 115.8, range 25); rule 1 [183, 155, 153, 159] (mean 162.5, range 30); rule 2 [205, 179, 179, 183] (mean 186.5, range 26)
+  E3-P0 (one draw, shipped base): units [599]; A [24] (mean 24.0, range 0); Q [93] (mean 93.0, range 0); rule 1 [135] (mean 135.0, range 0); rule 2 [151] (mean 151.0, range 0)
+  class A, F (KL-tools-3) against S (shipped): 41..60 against 7..20; mean gap +36.2; nearest apart +21, larger range 19; by entry 78 / 11, p 1.4e-13 -> clause (a): ABOVE (nearest members apart by the larger range or more)
+  class A, F (KL-tools-3) against U (E3-U on KL-tools-3): 41..60 against 40..98; mean gap -24.2; nearest apart -57, larger range 58; by entry 29 / 74, p 1.1e-05 -> clause (a): inside the spread (the families overlap)
+  class A, F (KL-tools-3) against R (E3-R on KL-tools-3): 41..60 against 6..60; mean gap +23.0; nearest apart -19, larger range 54; by entry 64 / 36, p 0.0066 -> clause (a): inside the spread (the families overlap)
+  E3-P0 sign line: class A 24 against highest shipped member 20 + shipped range 13 = 33 -> not UP
+  replay determinism, the 8 family files, second box against first box: 4792 of 4792 units equal in every row field except timings and wall_s
+
+PART 17. BFCL v3 multi-turn, 800 entries: the shipped file in BF16's exact setup (public per-entry CSVs, Kintsugi-27B repository)
+  the public same-setup CSV equals the study's CSV: True (800 entries)
+  same-setup 507 against BF16 461 of 800: D +46; 92 of 200 scenarios differ; sign-flip p 0.00056; scenario bootstrap 95 % [+21, +71]; same-setup only 89, BF16 only 43
+    per category: base 148 / 139 of 200; long_context 136 / 127 of 200; miss_func 117 / 94 of 200; miss_param 106 / 101 of 200
+  same-setup 507 against release setup 505 of 800: D +2; 55 of 200 scenarios differ; sign-flip p 0.91; scenario bootstrap 95 % [-16, +20]; same-setup only 41, release setup only 39
+    per category: base 148 / 149 of 200; long_context 136 / 139 of 200; miss_func 117 / 108 of 200; miss_param 106 / 109 of 200
+  release setup 505 against BF16 461 of 800: D +44; 95 of 200 scenarios differ; sign-flip p 0.0011; scenario bootstrap 95 % [+19, +69]; release setup only 91, BF16 only 47
+    per category: base 149 / 139 of 200; long_context 139 / 127 of 200; miss_func 108 / 94 of 200; miss_param 109 / 101 of 200
+  tokens / time ratio same-setup over BF16 (the study's TOKENS.txt), base: tokens 0.922, time 0.923
+  tokens / time ratio same-setup over BF16 (the study's TOKENS.txt), miss_func: tokens 1.153, time 1.158
+  tokens / time ratio same-setup over BF16 (the study's TOKENS.txt), miss_param: tokens 0.958, time 0.966
+  tokens / time ratio same-setup over BF16 (the study's TOKENS.txt), long_context: tokens 0.962, time 1.014
+  tokens / time ratio same-setup over BF16 (the study's TOKENS.txt), all: tokens 1.013, time 1.032
+
+PART 18. Terminal-Bench 2.1 rerun, release v1.2.2, effort xhigh, time limit lifted 10x (lab record; 89 tasks, 1 trial)
+  tasks 89 (unique 89)
+  L, time limit lifted (10x): 58 / 89 = 0.652 (Clopper-Pearson 95 % 0.543-0.750)
+  (a) speed-scaled: 48 / 89 = 0.539 (Clopper-Pearson 95 % 0.430-0.646)
+  (c) own limit: 45 / 89 = 0.506 (Clopper-Pearson 95 % 0.398-0.613)
+  failure classes (the study's read by hand): {'E says done, verifier no': 13, 'T time-out at the 10x limit (its last command never returned)': 1, 'N command never returned (idle cut, A11)': 5, 'S window end (reply cut at the 262,144 end)': 10, 'H void (pi install: apt 404; the rerun was void too)': 2}
+  post hoc read: trials 90; bash calls 5635, with a timeout argument 757; trials that ever set one 41
+  last call never returned: 5 (large-scale-text-editing, chess-best-move, circuit-fibsqrt, path-tracing-reverse, install-windows-3.11); with a timeout argument: 0; passed: 0
+  path-tracing (class N, not in the post hoc table): session files 1; bash calls 70, with a timeout 0; last call bash, timeout argument None
