@@ -1,0 +1,194 @@
+
+PART 2. Depth test of the return turn (lab record; development half, bfcl cue; 4 files; one 262,144-token window)
+  units: 60 entries x 2 histories = 120
+  shipped D0  : units 120 (1 folders); rule 1 20, rule 2 26; prompt tokens min 1766, median 3924, max 8702
+  shipped D32 : units 120 (2 folders); rule 1 19, rule 2 26; prompt tokens min 28412, median 30570, max 35348
+  shipped D117: units 120 (4 folders); rule 1 18, rule 2 25; prompt tokens min 116032, median 118190, max 122968
+  V5tf    D0  : units 120 (1 folders); rule 1 39, rule 2 42; prompt tokens min 1766, median 3924, max 8702
+  V5tf    D32 : units 120 (2 folders); rule 1 38, rule 2 41; prompt tokens min 28412, median 30570, max 35348
+  V5tf    D117: units 120 (4 folders); rule 1 36, rule 2 41; prompt tokens min 116032, median 118190, max 122968
+  R-AS    D0  : units 120 (1 folders); rule 1 19, rule 2 24; prompt tokens min 1766, median 3924, max 8702
+  R-AS    D32 : units 120 (2 folders); rule 1 26, rule 2 32; prompt tokens min 28412, median 30570, max 35348
+  R-AS    D117: units 120 (5 folders); rule 1 25, rule 2 32; prompt tokens min 116032, median 118190, max 122968
+  V2body  D0  : units 120 (1 folders); rule 1 27, rule 2 34; prompt tokens min 1766, median 3924, max 8702
+  V2body  D32 : units 120 (2 folders); rule 1 30, rule 2 36; prompt tokens min 28412, median 30570, max 35348
+  V2body  D117: units 120 (8 folders); rule 1 40, rule 2 45; prompt tokens min 116032, median 118190, max 122968
+  rule 1:
+    D-1 at D0: V5tf - shipped 39 vs 20 of 120, D +19, 20 / 4, p 0.0015 -> HOLDS
+    D-1 at D32: V5tf - shipped 38 vs 19 of 120, D +19, 15 / 1, p 0.00052 -> HOLDS
+    D-1 at D117: V5tf - shipped 36 vs 18 of 120, D +18, 18 / 3, p 0.0015 -> HOLDS
+    D-2 shipped: D117 vs D0 18 vs 20 of 120, D -2, 6 / 8, p 0.79; D32 vs D0 19 vs 20 of 120, D -1, 5 / 6, p 1.00
+    D-2 V5tf: D117 vs D0 36 vs 39 of 120, D -3, 9 / 11, p 0.82; D32 vs D0 38 vs 39 of 120, D -1, 9 / 10, p 1.00
+    D-2 R-AS: D117 vs D0 25 vs 19 of 120, D +6, 10 / 5, p 0.30; D32 vs D0 26 vs 19 of 120, D +7, 9 / 2, p 0.0654
+    D-2 V2body: D117 vs D0 40 vs 27 of 120, D +13, 12 / 2, p 0.0129; D32 vs D0 30 vs 27 of 120, D +3, 7 / 3, p 0.34
+  rule 2:
+    D-1 at D0: V5tf - shipped 42 vs 26 of 120, D +16, 19 / 5, p 0.0066 (report)
+    D-1 at D32: V5tf - shipped 41 vs 26 of 120, D +15, 13 / 3, p 0.0213 (report)
+    D-1 at D117: V5tf - shipped 41 vs 25 of 120, D +16, 16 / 3, p 0.0044 (report)
+    D-2 shipped: D117 vs D0 25 vs 26 of 120, D -1, 7 / 7, p 1.00; D32 vs D0 26 vs 26 of 120, D +0, 7 / 6, p 1.00
+    D-2 V5tf: D117 vs D0 41 vs 42 of 120, D -1, 8 / 9, p 1.00; D32 vs D0 41 vs 42 of 120, D -1, 9 / 10, p 1.00
+    D-2 R-AS: D117 vs D0 32 vs 24 of 120, D +8, 11 / 3, p 0.0574; D32 vs D0 32 vs 24 of 120, D +8, 10 / 2, p 0.0386
+    D-2 V2body: D117 vs D0 45 vs 34 of 120, D +11, 10 / 2, p 0.0386; D32 vs D0 36 vs 34 of 120, D +2, 6 / 3, p 0.51
+  words (as the plan wrote them: grows = D > 0 with p < 0.05 under both rules; holds = p >= 0.05 and |D| <= 6 under both rules):
+    shipped: holds
+    V5tf: holds
+    R-AS: moves, not shown
+    V2body: grows with depth
+    gap (V5tf - shipped) at D117 against D0, rule 1: sum -1, 9 / 14, p 0.40
+    gap (V5tf - shipped) at D117 against D0, rule 2: sum +0, 8 / 13, p 0.38
+
+PART 3. Seed twins on the development half (lab record)
+  entries 150; P = bfcl + vague 115 entries, 230 units; named cue 35 entries, 70 units
+  shipped: rule 1 62, rule 2 71; named cue rule 1 2
+  S-TWa  : rule 1 54, rule 2 60; named cue rule 1 5
+  S-TWb  : rule 1 64, rule 2 67; named cue rule 1 2
+  S-TWc  : rule 1 61, rule 2 66; named cue rule 1 3
+  R-AS   : rule 1 51, rule 2 59; named cue rule 1 3
+  V-TWa  : rule 1 54, rule 2 62; named cue rule 1 11
+  V-TWb  : rule 1 53, rule 2 60; named cue rule 1 9
+  V-TWc  : rule 1 58, rule 2 68; named cue rule 1 6
+  V2body : rule 1 74, rule 2 83; named cue rule 1 1
+  AS     : rule 1 84, rule 2 90; named cue rule 1 1
+  V5tf   : rule 1 83, rule 2 89; named cue rule 1 9
+  rule 1: V twins - R-AS [3, 2, 7]; S twins - shipped [-8, 2, -1]; N_V 7, N_S 8, N_twin 8
+    twin to twin, shipped base: S-TWa - S-TWb -10, S-TWa - S-TWc -7, S-TWb - S-TWc +3
+    R-AS - V2body: 51 vs 74 of 230, D -23, 4 / 23, p 0.00031; R-AS - shipped: 51 vs 62 of 230, D -11, 7 / 18, p 0.0433
+    V-TWa - V2body: 54 vs 74 of 230, D -20, 8 / 24, p 0.0070; V-TWa - shipped: 54 vs 62 of 230, D -8, 10 / 18, p 0.18
+    V-TWb - V2body: 53 vs 74 of 230, D -21, 5 / 23, p 0.00091; V-TWb - shipped: 53 vs 62 of 230, D -9, 9 / 18, p 0.12
+    V-TWc - V2body: 58 vs 74 of 230, D -16, 6 / 21, p 0.0059; V-TWc - shipped: 58 vs 62 of 230, D -4, 11 / 19, p 0.20
+    V5tf - shipped: 83 vs 62 of 230, D +21, 27 / 10, p 0.0076
+    V5tf - S-TWa: 83 vs 54 of 230, D +29, 26 / 5, p 0.00019
+    V5tf - S-TWb: 83 vs 64 of 230, D +19, 24 / 10, p 0.0243
+    V5tf - S-TWc: 83 vs 61 of 230, D +22, 24 / 7, p 0.0033
+    V2body - shipped: 74 vs 62 of 230, D +12, 16 / 8, p 0.15; AS - shipped: 84 vs 62 of 230, D +22, 24 / 8, p 0.0070
+  rule 2: V twins - R-AS [3, 1, 9]; S twins - shipped [-11, -4, -5]; N_V 9, N_S 11, N_twin 11
+    twin to twin, shipped base: S-TWa - S-TWb -7, S-TWa - S-TWc -6, S-TWb - S-TWc +1
+    R-AS - V2body: 59 vs 83 of 230, D -24, 4 / 23, p 0.00031; R-AS - shipped: 59 vs 71 of 230, D -12, 6 / 19, p 0.0146
+    V-TWa - V2body: 62 vs 83 of 230, D -21, 9 / 26, p 0.0060; V-TWa - shipped: 62 vs 71 of 230, D -9, 10 / 18, p 0.18
+    V-TWb - V2body: 60 vs 83 of 230, D -23, 5 / 23, p 0.00091; V-TWb - shipped: 60 vs 71 of 230, D -11, 9 / 19, p 0.0872
+    V-TWc - V2body: 68 vs 83 of 230, D -15, 6 / 20, p 0.0094; V-TWc - shipped: 68 vs 71 of 230, D -3, 12 / 19, p 0.28
+    V5tf - shipped: 89 vs 71 of 230, D +18, 25 / 10, p 0.0167
+    V5tf - S-TWa: 89 vs 60 of 230, D +29, 25 / 4, p 0.0001
+    V5tf - S-TWb: 89 vs 67 of 230, D +22, 24 / 7, p 0.0033
+    V5tf - S-TWc: 89 vs 66 of 230, D +23, 24 / 5, p 0.00055
+    V2body - shipped: 83 vs 71 of 230, D +12, 17 / 8, p 0.11; AS - shipped: 90 vs 71 of 230, D +19, 22 / 9, p 0.0294
+
+PART 4. Second sealed read (lab record; one read)
+  entries 150; P 115 entries, 230 units (bfcl 60, vague 55); named 35 entries, 70 units
+  shipped: on P rule 1 55, rule 2 64; named cue rule 1 6, rule 2 8; all cues rule 1 61
+  V5tf   : on P rule 1 57, rule 2 64; named cue rule 1 20, rule 2 22; all cues rule 1 77
+  V2body : on P rule 1 70, rule 2 76; named cue rule 1 11, rule 2 12; all cues rule 1 81
+  R-AS   : on P rule 1 49, rule 2 56; named cue rule 1 21, rule 2 23; all cues rule 1 70
+  V-TWa  : on P rule 1 48, rule 2 53; named cue rule 1 19, rule 2 22; all cues rule 1 67
+  V-TWb  : on P rule 1 43, rule 2 48; named cue rule 1 25, rule 2 25; all cues rule 1 68
+  V-TWc  : on P rule 1 49, rule 2 56; named cue rule 1 19, rule 2 20; all cues rule 1 68
+  rule 1: control V5tf - shipped on P: 57 vs 55 of 230, D +2, 14 / 11, p 0.69 -> FAILS
+    R-AS - V2body on P: 49 vs 70 of 230, D -21, 3 / 18, p 0.0015; R-AS - shipped on P: 49 vs 55 of 230, D -6, 8 / 13, p 0.38
+    V-TWa - V2body on P: 48 vs 70 of 230, D -22, 6 / 21, p 0.0059; V-TWa - shipped on P: 48 vs 55 of 230, D -7, 10 / 14, p 0.54
+    V-TWb - V2body on P: 43 vs 70 of 230, D -27, 1 / 22, p 5.7e-06; V-TWb - shipped on P: 43 vs 55 of 230, D -12, 5 / 14, p 0.0636
+    V-TWc - V2body on P: 49 vs 70 of 230, D -21, 5 / 20, p 0.0041; V-TWc - shipped on P: 49 vs 55 of 230, D -6, 10 / 16, p 0.33
+    shipped - V2body on P: 55 vs 70 of 230, D -15, 9 / 18, p 0.12
+    named cue, R-AS - V2body: 21 vs 11 of 70, D +10, 8 / 1, p 0.0391; R-AS - shipped: 21 vs 6 of 70, D +15, 11 / 3, p 0.0574
+    named cue, V-TWa - V2body: 19 vs 11 of 70, D +8, 9 / 2, p 0.0654; V-TWa - shipped: 19 vs 6 of 70, D +13, 10 / 1, p 0.0117
+    named cue, V-TWb - V2body: 25 vs 11 of 70, D +14, 11 / 0, p 0.00098; V-TWb - shipped: 25 vs 6 of 70, D +19, 13 / 1, p 0.0018
+    named cue, V-TWc - V2body: 19 vs 11 of 70, D +8, 6 / 0, p 0.0312; V-TWc - shipped: 19 vs 6 of 70, D +13, 9 / 2, p 0.0654
+    named cue, V5tf - shipped: 20 vs 6 of 70, D +14, 11 / 1, p 0.0063
+  rule 2: control V5tf - shipped on P: 64 vs 64 of 230, D +0, 14 / 13, p 1.00
+    R-AS - V2body on P: 56 vs 76 of 230, D -20, 4 / 18, p 0.0043; R-AS - shipped on P: 56 vs 64 of 230, D -8, 9 / 15, p 0.31
+    V-TWa - V2body on P: 53 vs 76 of 230, D -23, 5 / 21, p 0.0025; V-TWa - shipped on P: 53 vs 64 of 230, D -11, 8 / 16, p 0.15
+    V-TWb - V2body on P: 48 vs 76 of 230, D -28, 1 / 22, p 5.7e-06; V-TWb - shipped on P: 48 vs 64 of 230, D -16, 5 / 16, p 0.0266
+    V-TWc - V2body on P: 56 vs 76 of 230, D -20, 6 / 20, p 0.0094; V-TWc - shipped on P: 56 vs 64 of 230, D -8, 11 / 18, p 0.26
+    shipped - V2body on P: 64 vs 76 of 230, D -12, 10 / 17, p 0.25
+    named cue, R-AS - V2body: 23 vs 12 of 70, D +11, 9 / 1, p 0.0215; R-AS - shipped: 23 vs 8 of 70, D +15, 10 / 2, p 0.0386
+    named cue, V-TWa - V2body: 22 vs 12 of 70, D +10, 9 / 2, p 0.0654; V-TWa - shipped: 22 vs 8 of 70, D +14, 11 / 1, p 0.0063
+    named cue, V-TWb - V2body: 25 vs 12 of 70, D +13, 10 / 0, p 0.0020; V-TWb - shipped: 25 vs 8 of 70, D +17, 12 / 1, p 0.0034
+    named cue, V-TWc - V2body: 20 vs 12 of 70, D +8, 6 / 0, p 0.0312; V-TWc - shipped: 20 vs 8 of 70, D +12, 9 / 2, p 0.0654
+    named cue, V5tf - shipped: 22 vs 8 of 70, D +14, 11 / 1, p 0.0063
+  mean cut of the four grafts under rule 1: 22.8 per 230 units
+
+PART 5. Serving-side test of the first-call decision (seed 102; a test proxy in front of the release server): export and checks
+  SA-U (public 2-bit file), 417 first calls: no code as served 178, with the block returned 7, become code 171, the returned code runs 139 of 171 (the shim rows and the execution rows agree); dropped blocks of the no-code replies by shape {'header + bare code': 190, 'named tool call': 79, 'other': 1}
+  SA-M (M2), 417 first calls: no code as served 62, with the block returned 3, become code 59, the returned code runs 54 of 59 (the shim rows and the execution rows agree); dropped blocks of the no-code replies by shape {'header + bare code': 60, 'named tool call': 4}
+  full runs: the per-run rows of the two modes are exported; lab:v14_habits.py counts them
+  wrote lab:inkling-serving-units.csv: 834 lines
+  wrote lab:inkling-serving-runs.csv: 80 lines
+
+PART 6. Block types of the sampled first reply, by token ids (report only)
+  M2 weights, own thinking: 171 replies
+    group nocode: 111 replies; {'header + bare code (one or more)': 81, 'text only, nothing after it': 17, 'named tool call': 11, 'mixed or other': 2}; a non-text block holds api code in 91
+    group code1: 40 replies; {'a second text block': 39, 'header + bare code (one or more)': 1}; a non-text block holds api code in 1
+    group code0: 20 replies; {'text only, nothing after it': 20}; a non-text block holds api code in 0
+  public 2-bit file weights, own thinking: 180 replies
+    group nocode: 120 replies; {'header + bare code (one or more)': 88, 'named tool call': 29, 'text only, nothing after it': 2, 'a second text block': 1}; a non-text block holds api code in 111
+    group code1: 40 replies; {'a second text block': 30, 'header + bare code (one or more)': 6, 'mixed or other': 2, 'named tool call': 2}; a non-text block holds api code in 9
+    group code0: 20 replies; {'text only, nothing after it': 20}; a non-text block holds api code in 0
+
+PART 7. Stripped thinking of earlier turns, live, on the 300 entries of the larger development set (lab record)
+  shipped: turn 0 equal in both arms 300 of 300; prior turns scored 216: OK default 194, strip 193; by entry C -1, 1 up / 2 down, p 1.00 -> the lever is free on these turns; per turn index turn 1: 176 turns, 157 -> 156, turn 2: 40 turns, 37 -> 37
+    return turn, live, first reply (299 entries): rule 1 default 40, strip 30 (13 strip only / 23 default only, p 0.13); rule 2 default 63, strip 53 (14 / 24, p 0.14)
+  V5tf: turn 0 equal in both arms 298 of 300; prior turns scored 216: OK default 192, strip 193; by entry C +1, 1 up / 0 down, p 1.00 -> the lever is free on these turns; per turn index turn 1: 176 turns, 155 -> 156, turn 2: 40 turns, 37 -> 37
+    return turn, live, first reply (300 entries): rule 1 default 76, strip 30 (7 strip only / 53 default only, p 7.7e-10); rule 2 default 93, strip 51 (12 / 54, p 1.7e-07)
+
+PART 8. Families of four fit draws on the larger development set (lab record; 300 entries, two histories)
+  entries 300 (bfcl 135, vague 120, named 45)
+  rows per member: shipped 599, S-TWa 599, S-TWb 599, S-TWc 599, V5tf 599, F-TWa 599, F-TWb 599, F-TWc 599
+  the 255 entries with a vague user line, rule 1: shipped family [108, 101, 105, 109] (range 8); KL-tools-3 family [138, 140, 129, 169] (range 40); mean gap +38.2; larger range 40; nearest members 129 and 109 (+20); by entry 98 / 36, p 8.1e-08
+  the 255 entries with a vague user line, rule 2: shipped family [137, 121, 123, 132] (range 16); KL-tools-3 family [164, 158, 150, 194] (range 44); mean gap +38.2; larger range 44; nearest members 150 and 137 (+13); by entry 95 / 36, p 2.6e-07
+  all 300 entries, A (absence belief): shipped family [20, 7, 14, 15] (range 13); KL-tools-3 family [55, 45, 41, 60] (range 19); mean gap +36.2; larger range 19; nearest members 41 and 20 (+21); by entry 78 / 11, p 1.4e-13
+  all 300 entries, Q (asks first): shipped family [78, 85, 80, 89] (range 11); KL-tools-3 family [71, 103, 84, 106] (range 35); mean gap +8.0; larger range 35; nearest members 71 and 89 (-18); by entry 49 / 42, p 0.53
+  all 300 entries, rule 1: shipped family [111, 103, 113, 114] (range 11); KL-tools-3 family [153, 168, 143, 184] (range 41); mean gap +51.8; larger range 41; nearest members 143 and 114 (+29); by entry 121 / 38, p 2.7e-11
+  all 300 entries, rule 2: shipped family [140, 123, 131, 138] (range 17); KL-tools-3 family [179, 186, 164, 209] (range 45); mean gap +51.5; larger range 45; nearest members 164 and 140 (+24); by entry 118 / 38, p 9.7e-11
+  class A per cue (bfcl, vague, named): shipped 15, 2, 3; S-TWa 3, 2, 2; S-TWb 6, 0, 8; S-TWc 9, 1, 5; V5tf 39, 1, 15; F-TWa 17, 0, 28; F-TWb 21, 6, 14; F-TWc 38, 7, 15
+  classifier check, first sample: two readers, 120 replies, agree on 118, Cohen's kappa 0.969 (the classifier's precision is in the study's check files)
+  classifier check, second sample: two readers, 120 replies, agree on 119, Cohen's kappa 0.984 (the classifier's precision is in the study's check files)
+
+PART 9. The grafts against their base by reply class, all cues, on the three spent parts (post hoc; the study's classifier)
+  development half: units 300; class A / Q: shipped 13 / 39, KL-tools-3 33 / 44, second-fit file 13 / 41
+    R-AS: class A 8 (-5 against its base); class Q 31 (-10); no call 54 (-21)
+    V-TWa: class A 18 (+5 against its base); class Q 32 (-9); no call 65 (-10)
+    V-TWb: class A 15 (+2 against its base); class Q 30 (-11); no call 62 (-13)
+    V-TWc: class A 19 (+6 against its base); class Q 32 (-9); no call 64 (-11)
+  first sealed half: units 299; class A / Q: shipped 11 / 47, KL-tools-3 28 / 51, second-fit file 21 / 58
+    R-AS: class A 14 (-7 against its base); class Q 38 (-20); no call 66 (-24)
+  second sealed part: units 300; class A / Q: shipped 12 / 36, KL-tools-3 27 / 36, second-fit file 20 / 47
+    R-AS: class A 24 (+4 against its base); class Q 27 (-20); no call 70 (-11)
+    V-TWa: class A 20 (+0 against its base); class Q 31 (-16); no call 67 (-14)
+    V-TWb: class A 28 (+8 against its base); class Q 21 (-26); no call 68 (-13)
+    V-TWc: class A 27 (+7 against its base); class Q 28 (-19); no call 68 (-13)
+
+PART 10. Inkling 2 Mini, first call with ONE code tool declared in the request (seed 102; report only)
+  TD-F (official weights): 417 first calls; fenced block 0 (0.0 %); well-formed tool call 417 (100.0 %); both 0; dead (neither) 0; tool calls that are not well-formed 0; cut at the cap 0; the tool-call code runs with no exception 417 of 417; it runs and shows output 416
+  TD-M (M2): 417 first calls; fenced block 68 (16.3 %); well-formed tool call 349 (83.7 %); both 0; dead (neither) 0; tool calls that are not well-formed 0; cut at the cap 0; the tool-call code runs with no exception 342 of 349; it runs and shows output 342
+  TD-U (public 2-bit file): 417 first calls; fenced block 69 (16.5 %); well-formed tool call 348 (83.5 %); both 0; dead (neither) 0; tool calls that are not well-formed 0; cut at the cap 0; the tool-call code runs with no exception 327 of 348; it runs and shows output 326
+  wrote lab:inkling-tools-units.csv: 1251 lines
+
+PART 11. Inkling 2 Mini, BFCL v3 non-live AST check with tools declared (research/inkling-bfcl-20261127/data/rows/BFC-*.tar.gz)
+  FP (official weights): simple_python 373 / 400; multiple 179 / 200; parallel 177 / 200; parallel_multiple 160 / 200; all 889 / 1000 (88.9 %); replies with tool calls 989, text 11, empty 0; decoder failures 12
+  OURS (M2): simple_python 368 / 400; multiple 180 / 200; parallel 179 / 200; parallel_multiple 162 / 200; all 889 / 1000 (88.9 %); replies with tool calls 990, text 10, empty 0; decoder failures 10
+  UQ2 (public 2-bit file): simple_python 367 / 400; multiple 182 / 200; parallel 177 / 200; parallel_multiple 162 / 200; all 888 / 1000 (88.8 %); replies with tool calls 987, text 13, empty 0; decoder failures 14
+  wrote lab:inkling-bfcl-entries.csv: 3000 lines (public BFCL ids, pass flags and the reply kind only)
+
+PART 12. Kintsugi-27B v1.2.1 on tau3-bench, a pilot: 5 tasks per text domain, 1 trial (research/tau3-pilot-20261127/data/box/results)
+  airline: 5 tasks, trials [0]; reward 1 in 5 of 5; agent calls 30; largest prompt 8147 tokens; ends {'user_stop': 5}; user simulator cost 0.0344 USD; simulation time 147 s
+  retail: 5 tasks, trials [0]; reward 1 in 5 of 5; agent calls 64; largest prompt 11545 tokens; ends {'user_stop': 5}; user simulator cost 0.0457 USD; simulation time 247 s
+  telecom: 5 tasks, trials [0]; reward 1 in 3 of 5; agent calls 55; largest prompt 10660 tokens; ends {'user_stop': 5}; user simulator cost 0.3004 USD; simulation time 317 s
+  all: reward 1 in 13 of 15; agent calls 149; largest prompt 11545 tokens (every call under 16,384); user simulator cost 0.3804 USD; simulation time 711 s
+
+PART 12b. Kintsugi-27B v1.2.1 on tau3-bench, the full trial: all base-split tasks, 1 trial (research/tau3-pilot-20261127/data/full/results)
+  airline: 50 tasks, trials [0]; reward 1 in 44 of 50 = 0.880 (95 % Wilson 0.762-0.944); agent calls 542; ends {'user_stop': 50}
+  retail: 114 tasks, trials [0]; reward 1 in 98 of 114 = 0.860 (95 % Wilson 0.784-0.912); agent calls 1366; ends {'user_stop': 114}
+  telecom: 114 tasks, trials [0]; reward 1 in 61 of 114 = 0.535 (95 % Wilson 0.444-0.624); agent calls 1496; ends {'user_stop': 114}
+  all: 203 of 278 = 0.730 (95 % Wilson 0.675-0.779); agent calls 3404; prompt bands {'0-16k': 3402, '16-64k': 2}; largest prompt 17185 tokens; simulation seeds [626729]
+
+PART 13. Serving-side test, stage 2: full AppWorld runs on the listed tasks, drop (D) against return v2 (R2) (the study's stage 2 rows and lists)
+  343 rows; rows with an error field 0; arms {'D': 171, 'R2': 172}
+  UQ2 (public 2-bit file): screened 834, listed 339 (share 0.406); complete D + R2 pairs 115; R1 rows 0
+    pass D 71 / 115, R2 62 / 115; only D 18, only R2 9, sign p 0.12; d +7.8 points among listed (SE 4.5), U +15.2; over all tasks +3.2, upper bound +6.2 -> NI-pass no (line 5.0)
+    dead first replies D 90 -> R2 16 (82 % fewer) -> Dead yes (80 %); all dead turns 253 -> 95; useful first turn 25 -> 88; 50-call runs 2 / 2
+    seed 102: n 64, pass D 41, R2 35
+    seed 103: n 51, pass D 30, R2 27
+  M2 (M2): screened 834, listed 109 (share 0.131); complete D + R2 pairs 56; R1 rows 0
+    pass D 41 / 56, R2 38 / 56; only D 7, only R2 4, sign p 0.55; d +5.4 points among listed (SE 5.9), U +15.0; over all tasks +0.7, upper bound +2.0 -> NI-pass yes (line 5.0)
+    dead first replies D 31 -> R2 7 (77 % fewer) -> Dead no (80 %); all dead turns 48 -> 10; useful first turn 24 -> 44; 50-call runs 2 / 1
+    seed 102: n 31, pass D 26, R2 20
+    seed 103: n 25, pass D 15, R2 18

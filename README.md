@@ -3,7 +3,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24455575.svg)](https://doi.org/10.5281/zenodo.24455575)
 
 **Task-gated repair reaches full-precision agent scores at 2.5 bits.**
-Paper and evidence by Cary Palmer, version 1.3 (2026-11-27).
+Paper and evidence by Cary Palmer, version 1.4 (2026-11-28).
 
 - Paper: [`paper/kintsugi-method.pdf`](paper/kintsugi-method.pdf) (source: [`paper/kintsugi-method.md`](paper/kintsugi-method.md))
 - Every number in the paper cites a row of [`evidence/EVIDENCE.md`](evidence/EVIDENCE.md) as [E#.#].
@@ -12,7 +12,20 @@ Paper and evidence by Cary Palmer, version 1.3 (2026-11-27).
   [`evidence/ALGORITHM.md`](evidence/ALGORITHM.md).
 - A patch proposal for per-call seeds in AppWorld runs: [`evidence/SEED-FIX.md`](evidence/SEED-FIX.md).
 
-**Version 1.3 makes decision-point habits the central result** (Section 4.10 of the paper): a procedure to detect a
+**Version 1.4 goes from the diagnosis of a habit to its lever, and to one repair** (Section 4.10, Table H5). Its claim:
+repair at the decision point is shown outside the weights (a 141-word rule, confirmed on the held-out half of the
+telecom tasks of tau3-bench and a second seed, with its cost on BFCL measured); repair inside the weights is open (the
+first designed fits did not move the habit). For each of four habits,
+the cheapest change that moves it (the prompt, then the serving stack, then the weights), what it buys and what it
+costs. New results: the first-call confirm of Inkling 2 Mini on four seeds; the block that the server drops at that
+call, and a serving-side test that gives it back (the dead turns go; a pass gain is not shown); a depth test of the
+return turn to about 118,000 tokens; seed twins, which give the noise of one fit; a second sealed read whose
+control failed; families of four fit draws for each file; the cost of stripped thinking on the earlier turns; and a
+workaround on the client side (one code tool declared, and its calls executed), with a check that the native tool calls of our Inkling map are as correct as the official weights' when tools are declared. Section 4.11 gives the serving defect that an independent
+test of the 27B build found (the drafter with more than one request on a server) and our fix; the lab's report is not
+quoted in this version, pending the lab's permission. `scripts/v14_habits.py` repeats the counts that `data/habits/` holds.
+
+**Version 1.3 made decision-point habits the central result** (Section 4.10 of the paper): a procedure to detect a
 habit that a benchmark total hides, to freeze it and replay it, and to locate it by tensor copies, on two model
 families, with a blind recount of every cell count. The paper says plainly which step is open: no build was made to remove
 a habit; on a fresh private set the gap between the two same-map files of the locate step is not shown on the development half, and a graft chosen there was not confirmed on the sealed half. The per-unit outcomes are in `data/habits/`, and `scripts/v13_habits.py` repeats the counts.
@@ -49,6 +62,7 @@ byte-identical to the one in this repository (Python 3.12 and the pinned package
 | Graded recall of the Inkling baselines (W2-D) | `scripts/w2d_margin.py` | `data/margins/w2d/`, `data/margins/gc2/` | `results/w2d-margin-result.txt` | Section 4.6, Table 7; E5.21 |
 | Temperature 1.0 minus temperature 0 lead (scenario bootstrap and design effect); each arm's T 1.0 runs split by its greedy result | `scripts/v12_t0.py` | `data/appworld/` (`t3-pv3ac*`, `w2-pv3ac*`, `w2-pbf16*`) | `results/v12-t0.txt`, `.json` | Section 4.2, Table 1b; E6.1, E6.2 |
 | **Decision-point habits (version 1.3):** the return turn of BFCL miss_func under both miss rules (the 2 x 2, the parent check, stripped thinking, effort, wordings, sampling, the tensor-copy arms with both sets of labels) and the first call of an AppWorld task on Inkling 2 Mini (lines L1-L3, controls, the reference row) | `scripts/v13_habits.py` | `data/habits/` | `results/v13-habits.txt`, `.json` | Section 4.10; Tables H1-H3; Figures 8, 9; E7.2, E7.4-E7.9, E7.11 |
+| **Decision-point habits (version 1.4):** the first call of an AppWorld task on Inkling 2 Mini on 4 seeds (the lines of the confirm on the fresh pair of seeds, the line with the seed as the unit), and the serving-side test (first call and 40 full tasks) | `scripts/v14_habits.py` | `data/habits/` | `results/v14-habits.txt` | Section 4.10; Tables H3, H5; E8.1, E8.3 |
 | Free-generation check: thinking length per item | `scripts/freegen_summary.py` | `data/freegen/` | `results/freegen.txt` | Section 6; E5.26, E5.30 |
 | Graded K/V margins on Inkling 2 Mini | `scripts/gc2_score.py` | `data/margins/gc2/` | `results/gc2-result.txt` | Section 4.4; E2.23 |
 | Graded margins of the two baselines | `scripts/gb2_score.py` | `data/margins/gb2/` | `results/gb2-result.txt` | Section 4.3; E1.33 |
@@ -56,6 +70,25 @@ byte-identical to the one in this repository (Python 3.12 and the pinned package
 | B1c same-box confirmation | `scripts/b1/b1c_score.py --dir data/b1c/out` | `data/b1c/` | `results/b1c-result.txt` | E1.35 |
 | KL comparisons of the first batch | `scripts/kl/kl_docs.py <p1/p2> <base> <map>...` | `data/kl/` | `results/kl.txt` | Table 3; E1.1-E1.3, E1.8, E1.9, E1.28-E1.30 |
 | Figures 1-9 | `scripts/make_figs.py` | the above | `paper/figs/` | Figures 1-9 |
+
+### Numbers of version 1.4
+
+| Number in the paper | Where to read it after `reproduce.py` |
+|---|---|
+| Table H3 on four seeds: 710, 772 and 180 of 1,668; the fresh pair of seeds: 352 / 834 and 85 / 834, by task 228 / 20; all four seeds: by task 306 / 17 | `results/v14-habits.txt`, parts (1a), (1b) |
+| The seed as the unit: +27.3, +33.8, +27.8, +36.2 points, t 14.2, p 7.6e-4; the official weights against the public 2-bit file: mean +3.7 points, p 0.64, by task 161 / 121 | part (1c) |
+| The serving-side test, first call: 178 / 417 to 7 / 417 and 62 / 417 to 3 / 417; 171 / 178 and 59 / 62 become code; 139 / 171 and 54 / 59 run; 22 / 171 and 36 / 59 show output | part (2a) |
+| The serving-side test, 40 full tasks: dead turns 72 to 4; first reply dead 13 to 0; pass 29 against 26 (1 / 4, p 0.375) | part (2b) |
+| One code tool declared: 0 dead first replies for each file (official weights 417 / 417 tool calls, the code runs in 417 / 417; M2 349 tool calls and 68 fenced blocks, 342 / 349 run; public 2-bit file 348 and 69, 327 / 348 run) | part 3 |
+| Native tool calls with the tools declared (BFCL v3, 1,000 single-turn entries): 889 and 889 (official weights, M2); 373 / 368, 179 / 180, 177 / 179, 160 / 162 by category; paired 30 / 30, p 1.0; +0.0 points [-1.5, +1.5]; the public 2-bit file 888, paired 25 / 24, -0.1 points [-1.5, +1.3] | part 4 |
+
+`data/scores/v14-habits-lab.txt` is the lab output of the same script. `data/scores/v14-recount-lab.txt` is the lab
+recount of the results that cannot be recomputed here (the depth test, the seed twins, the second sealed read, the
+block types, the families of fits, the cost of stripped thinking, the second stage of the serving-side test and
+the tau3-bench trial): counts only. `data/scores/v14-recount-1128-lab.txt` is the lab recount of the results of
+11-28 (the tool rule on tau3-bench and its release guards, the designed fits, BFCL in BF16's exact setup, the
+Terminal-Bench 2.1 run): counts only. The per-entry BFCL rows of the same-setup run are public in the Kintsugi-27B
+repository (`benchmarks/bfcl/`).
 
 ### Numbers of version 1.3
 
@@ -69,15 +102,31 @@ text (`data/README.md` gives the columns and the cell names; Appendix A of the p
 | Sampling on three seeds: +49, +49, +42; by entry +140 (91 / 22) | part (1e) |
 | Prompt-length halves | part (1f) |
 | Locate, part 1 (the common raises and cuts; single kinds) and Table H2 (tensor copies, both rules, the half-gap label and the plan label) | part (1g) |
-| Table H3 and lines L1-L3: 350 / 834; 95 / 834, ratio 0.27, by task 223 / 22; 18 / 168 in [6, 20]; controls 11 / 168 and 18 / 168; the official weights 386 / 834 | part 2 |
+| Table H3 and lines L1-L3: 350 / 834; 95 / 834, ratio 0.27, by task 223 / 22; 18 / 168 in [6, 20]; controls 11 / 168 and 18 / 168; the official weights 261 and 125 on the two seeds of the confirm (386 / 834; part (2a) now also lists seeds 104 and 105) | part 2 |
 
 `data/scores/v13-habits-lab.txt` is the lab output of the same script, for comparison with your `results/`.
 
-Not recomputed here (the sources are transcripts and reply texts, which hold benchmark content): the BFCL and AppWorld
-totals of the candidate map and the first find of the return turn (E7.1); the counts of what the misses say (E7.3);
-the Inkling turn split (E7.10); the token-identity checks of the replays (E7.11); the decision probe (E7.12); the
-task-cost check (E7.13); the cross-over of the thinking and the token check behind the correction (E7.18, E7.19); the counts on the private set, whose entries are not published (E7.15, E7.16). Their counts are in the paper and in `evidence/EVIDENCE.md`. The blind recount (E7.14) read
-the raw rows; `scripts/v13_habits.py` on `data/habits/` gives the same counts.
+### What cannot be recomputed from this repository, and why
+
+`reproduce.py` repeats every count that comes from per-unit outcomes (Tables H1 to H3 of the paper). The items below
+need material that this repository does not hold. Their counts are in the paper and in `evidence/EVIDENCE.md`. The lab
+record named in each row holds the raw material.
+
+| What | Why it is not here | Evidence rows | Lab record |
+|---|---|---|---|
+| The benchmark totals of the candidate map, and the first find of the return turn | the per-entry transcripts of the BFCL and AppWorld runs hold benchmark content | E7.1 | the records "better map" and "BFCL runs" |
+| What the return-turn misses say (keyword counts) | they are counts over the reply text | E7.3 | the record "return-turn hunt" |
+| The Inkling turn split | it reads the full transcripts of the AppWorld runs | E7.10 | the record "Inkling turn split" |
+| The Inkling probes (the no-thinking probe and the cross-over of the thinking) and the token-identity checks of the replays | they need the full requests and the sampled thinking and reply text | E7.11, E7.12, E7.18 | the records "Inkling first-call confirm" and "Inkling thinking probe" |
+| The task-cost check of the first-call decision | it needs the full transcripts and the evaluator reports of the AppWorld runs | E7.13 | the record "Inkling first-call confirm" |
+| The private set of return turns (the development half, the sealed half and the second sealed part), with the depth test and the seed twins that ran on it | its entries are private, because a published entry cannot be a held-out entry again; only counts leave the lab (`data/scores/v14-recount-lab.txt` has the counts of version 1.4) | E7.15, E7.16, E8.4-E8.8 | the records "private return-turn set" and "fit search" |
+| The reply classifier of the family read ("says the tool is absent" against "asks first") and its check by two readers | it reads the reply text of private entries; the readers' labels are in the lab record | E8.7 | the record "fit search" |
+| The independent test of the 27B build | it is another lab's run; we did not recount it, and its report is not quoted in this version | E9.4 | the public v1.2.2 release notes of Kintsugi-27B |
+| The serving-side check (what the client receives against what the model samples) and the block types of the sampled reply | they need the token ids and the text of the sampled replies | E7.19, E8.2 | the record "Inkling thinking probe" |
+| The serving-side test: which blocks were given back, and the reading of the discordant tasks | the per-task outcomes are here (`data/habits/inkling-serving-*.csv`); the proxy's logs and the transcripts of the full runs hold benchmark content | E8.3 | the record "Inkling serving-side test" |
+| The coding-agent runs | they are a third party's public board, not our data | E6.16, E6.16b | the board's own repository (the commit is in E6.16b) |
+
+The blind recount (E7.14) read the raw rows; `scripts/v13_habits.py` on `data/habits/` gives the same counts.
 
 ### Numbers of version 1.2
 

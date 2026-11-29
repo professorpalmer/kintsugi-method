@@ -1,0 +1,54 @@
+PART 1. Inkling 2 Mini, the first call of an AppWorld task, test_challenge (417 tasks per seed), seeds 102 to 105
+Arms: FP = the official weights (run as UD-Q8_K_XL, an exact copy of the release), 48 GB card; P2 = the public 2-bit file
+(UD-Q2_K_XL) in our engine, 12 GB card; P1 = our map M2, 12 GB card. Seeds 102 and 103 are the confirm; 104 and 105 ran later.
+
+(1a) First replies with no code block, per seed (a cut reply is scored by its content)
+    FP (official weights): 102: 261 (62.6 %), cut 6; 103: 125 (30.0 %), cut 3; 104: 152 (36.5 %), cut 0; 105: 172 (41.2 %), cut 2; all 4 seeds 710 of 1668 (42.6 %), cut 11; seeds 104 + 105: 324 of 834 (38.8 %)
+    P2 (public 2-bit file): 102: 192 (46.0 %), cut 14; 103: 184 (44.1 %), cut 12; 104: 169 (40.5 %), cut 16; 105: 227 (54.4 %), cut 28; all 4 seeds 772 of 1668 (46.3 %), cut 70; seeds 104 + 105: 396 of 834 (47.5 %)
+    P1 (M2): 102: 64 (15.3 %), cut 5; 103: 31 (7.4 %), cut 0; 104: 37 (8.9 %), cut 2; 105: 48 (11.5 %), cut 2; all 4 seeds 180 of 1668 (10.8 %), cut 9; seeds 104 + 105: 85 of 834 (10.2 %)
+
+(1b) The lines of the confirm, read again (L1: the public 2-bit file's rate is 20 % or more; L2: M2 is at half of it or less,
+     with a sign test by task p < 0.001; a cut reply counts against the claim in both)
+    L1 on seeds 104 + 105 (the fresh pair: no row of it existed when the amendment was written): 352 of 834 = 42.2 % -> PASS
+    L2 on seeds 104 + 105 (the fresh pair: no row of it existed when the amendment was written): M2 85 of 834 = 10.2 %; ratio 0.241; by task 228 / 20, p 7e-46; by scenario 106 / 6 of 139 -> PASS
+    L1 on all 4 seeds (half of these rows were known): 702 of 1668 = 42.1 % -> PASS
+    L2 on all 4 seeds (half of these rows were known): M2 180 of 1668 = 10.8 %; ratio 0.256; by task 306 / 17, p 1e-69; by scenario 128 / 2 of 139 -> PASS
+
+(1c) The seed as the unit (rate of B - rate of A on each seed, in points; paired t-test over the 4 seeds, 3 degrees of freedom)
+    M2 against the public 2-bit file (a cut reply counts against the claim): +27.3 +33.8 +27.8 +36.2; B above A on 4 of 4 seeds; mean +31.3, SD 4.4, t 14.20, p 0.00076; by task 306 / 17, p 1e-69; by scenario 128 / 2 of 139
+    Line S (M2 below the public 2-bit file on each of the 4 seeds AND the t-test p < 0.05): PASS
+    M2 against the official weights (plain rule): +47.2 +22.5 +27.6 +29.7; B above A on 4 of 4 seeds; mean +31.8, SD 10.7, t 5.92, p 0.0097; by task 298 / 18, p 1.5e-66; by scenario 126 / 1 of 139
+    the official weights against the public 2-bit file (plain rule): -16.5 +14.1 +4.1 +13.2; B above A on 3 of 4 seeds; mean +3.7, SD 14.3, t 0.52, p 0.64; by task 161 / 121, p 0.0200; by scenario 70 / 47 of 139
+    seed-to-seed range of FP: 30.0 % to 62.6 % (32.6 points)
+    seed-to-seed range of P2: 40.5 % to 54.4 % (13.9 points)
+    seed-to-seed range of P1: 7.4 % to 15.3 % (7.9 points)
+
+PART 2. The serving-side test: a test proxy in front of the release server gives the dropped block back as a fenced code block
+Seed 102, test_challenge. drop = what the server returns today; return = the change. Both parses read one sampled stream.
+
+(2a) The first call, 417 tasks per file
+    SA-U (public 2-bit file): no code as served 178 of 417 (42.7 %); with the block returned 7 of 417 (1.7 %); no-code replies that become a code block 171 of 178 (96.1 %); the returned code runs with no exception in a fresh world of its task 139 of 171 (81.3 %); it runs and shows output (more than the runner's 'Execution successful.' line) 22 of 171 (12.9 %)
+    SA-M (M2): no code as served 62 of 417 (14.9 %); with the block returned 3 of 417 (0.7 %); no-code replies that become a code block 59 of 62 (95.2 %); the returned code runs with no exception in a fresh world of its task 54 of 59 (91.5 %); it runs and shows output (more than the runner's 'Execution successful.' line) 36 of 59 (61.0 %)
+
+(2b) Full AppWorld runs of the public 2-bit file, 40 tasks, paired by task (a dead turn = a reply that the client receives with no code)
+    drop (as served): pass 29 of 40; dead turns 72 in 14 runs; first reply dead in 13 runs; runs dead on every call 1; mean calls 23.6; mean completion tokens 4521
+    return (the change): pass 26 of 40; dead turns 4 in 2 runs; first reply dead in 0 runs; runs dead on every call 0; mean calls 22.9; mean completion tokens 3812
+    pass, paired: return only 1 / drop only 4, exact sign test p 0.375
+    the 13 tasks whose first reply is dead as served: pass 9 (drop), 7 (return); the other 27: 20, 19
+    the reading words written before the run: first-reply dead turns down by 80 % or more: yes (13 -> 0); pass not lower by more than 2 tasks: no (29 -> 26)
+
+PART 3. The first call with ONE code tool declared in the request (seed 102, test_challenge; the server's own chat endpoint)
+    TD-F (official weights): with no tool declared 261 of 417 first replies have no code (62.6 %); with the tool: 417 first replies; a well-formed tool call 417 (100.0 %); a fenced code block 0 (0.0 %); dead (neither) 0; the tool-call code runs with no exception 417 of 417 (100.0 %); it runs and shows output 416
+    TD-M (M2): with no tool declared 64 of 417 first replies have no code (15.3 %); with the tool: 417 first replies; a well-formed tool call 349 (83.7 %); a fenced code block 68 (16.3 %); dead (neither) 0; the tool-call code runs with no exception 342 of 349 (98.0 %); it runs and shows output 342
+    TD-U (public 2-bit file): with no tool declared 192 of 417 first replies have no code (46.0 %); with the tool: 417 first replies; a well-formed tool call 348 (83.5 %); a fenced code block 69 (16.5 %); dead (neither) 0; the tool-call code runs with no exception 327 of 348 (94.0 %); it runs and shows output 326
+    the reading words written before the rows (dead share 5 % or less AND 80 % or more of the code runs, for the official weights AND for M2): declaring a code tool recovers the action on the client side
+
+PART 4. Native tool calls with tools declared: BFCL v3 non-live AST, 1,000 entries, the official checker (temperature 0.001)
+    FP (official weights): simple_python 373 / 400; multiple 179 / 200; parallel 177 / 200; parallel_multiple 160 / 200; all 889 / 1000 (88.9 %); replies with tool calls 989, with none 11
+    OURS (M2): simple_python 368 / 400; multiple 180 / 200; parallel 179 / 200; parallel_multiple 162 / 200; all 889 / 1000 (88.9 %); replies with tool calls 990, with none 10
+    UQ2 (public 2-bit file): simple_python 367 / 400; multiple 182 / 200; parallel 177 / 200; parallel_multiple 162 / 200; all 888 / 1000 (88.8 %); replies with tool calls 987, with none 13
+    M2 against the official weights, paired by entry: simple_python: FP only 11, OURS only 6, p 0.33; multiple: FP only 7, OURS only 8, p 1.00; parallel: FP only 5, OURS only 7, p 0.77; parallel_multiple: FP only 7, OURS only 9, p 0.80
+      pooled: FP only 30, OURS only 30, p 1.00; OURS - FP +0.0 points, 95 % bootstrap interval [-1.5, +1.5]
+      the reading words written before any row ('M2 is clearly below the official weights on this channel' iff 3 points or more below AND pooled p < 0.01): no loss on the native tool channel shown
+    public 2-bit file against the official weights, paired by entry: simple_python: FP only 12, UQ2 only 6, p 0.24; multiple: FP only 3, UQ2 only 6, p 0.51; parallel: FP only 6, UQ2 only 6, p 1.00; parallel_multiple: FP only 4, UQ2 only 6, p 0.75
+      pooled: FP only 25, UQ2 only 24, p 1.00; UQ2 - FP -0.1 points, 95 % bootstrap interval [-1.5, +1.3]
