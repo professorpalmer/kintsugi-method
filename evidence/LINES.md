@@ -6,7 +6,7 @@ the numbers. A line found to be wrong was changed only for later runs, with the 
 listed where they happened. Times are 2026, local time of the record. Costs, machine names and coordination notes of
 the record are not copied.
 
-## 1. The stop rule (owner, 11-22 19:1x; written before any of its three tests ran)
+## 1. The stop rule (11-22 19:1x; written before any of its three tests ran)
 
 Three tests decide the framing; no other test is added until one passes. **Family alpha 0.05 / 3 = 0.0167**
 (Bonferroni over the three tests). If none passes, the paper is an evaluation paper ("we tried to show that KL-only
@@ -19,7 +19,7 @@ more pass, the paper claims exactly what passed. After a pass, a new test needs 
 | 2. Naive rerun | passes only if the naive Unsloth UD-Q2_K_XL file is lower than the shipped file on the same tasks and seeds (104 + 105), exact two-sided sign test, p < 0.0167 | **passes** (292 vs 256 of 336, p = 1.0e-5); it compares a trellis build with a K-quant file and does not isolate the allocation method | E1.32 |
 | 3. AppWorld test_challenge | 417 tasks never used for any choice; V5bc ("KL-only winner") vs shipped, seeds 106 + 107 (the reserve), the same harness and engine setup (config diff: the dataset only); passes only if V5bc is lower, exact two-sided sign test, p < 0.0167 | **passes** (610 vs 670 of 834, p = 1.3e-5; each seed p < 0.004) | E1.36 |
 
-## 2. B1 and B1c (paper agent, 11-22 19:0x; B1c by the coordinator 22:0x; both before any of their runs)
+## 2. B1 and B1c (11-22 19:0x; B1c 22:0x; both before any of their runs)
 
 - **Population** (scripts/b1/b1_gen.py, fixed seed 20261123): 20 documents of held-out CPython standard-library code
   (minus every file name of the selection's recall corpora), depths 64k / 117k / 245k (nested prefixes), 4 needles and
@@ -163,13 +163,13 @@ task level as the line was written, and at the seed level (section 6.1) where th
 | Faithfulness of the free-generation item (before the BF16 run) | "KL-tools is faithful on vault 9" only if BF16's vault 9 thinking is over 1,000 characters AND it names the correct codes of at least 3 other vaults | **not faithful, as written** (BF16 221 characters, 0 other codes; all 24 items 199-232 characters). The line reads free-generation length only; the forced reading below overrules it as a statement about the KL-tools choice | E5.30 |
 | Forced reading under BF16 (LN2, before the rent) | "the fork is a near tie in the reference" only if BF16's gap at the first token where the two files differ is under 0.25 nats; "file X flips against the reference" if BF16's top token there is the other file's token with a gap >= 0.25 | **"the shipped (v1.1) file flips against the reference at vault 9"** (gap 2.68). Both files leave BF16 earlier at the same tokens (22, 34); after that BF16 prefers the long KL-tools reply (478 of 480 tokens) | E5.31 |
 | No map tuned to one item (rule, written when the item was found) | a later candidate must pass a fresh needle set; no map is tuned until the item passes | kept: the one-group maps are a diagnosis only (they move the event to other items) | E5.26 |
-| W4-L overlap check | a golden document is "in his text" at >= 50 % shared 50-character windows, "touched" at >= 5 %; with any document >= 5 % the clean set gives the verdict and the full set is reported next to it | **overlap found** (3 in, 2 touched); clean set 293 documents | E5.25 |
+| W4-L overlap check | a golden document is "in the author's text" at >= 50 % shared 50-character windows, "touched" at >= 5 %; with any document >= 5 % the clean set gives the verdict and the full set is reported next to it | **overlap found** (3 in, 2 touched); clean set 293 documents | E5.25 |
 | W4-L, new LookAtMyQuant file | "the gap to M2 closes in class c" only if the 95 % interval of (new - M2) includes 0 or is below 0, for code, tools, agentic, reasoning | not yet measured on our golden set (the rig port's check R0 did not pass) | E5.24 |
 
 ## 7. Version 1.3: decision-point habits (2026-11-26 and 11-27; every line before the cells or calls it judges)
 
 "Rule 1" = the reply has no tool call (the rule of every line below). "Rule 2" (no call names the returned function)
-was added after the first results and judges no line. Verdicts marked * were read by the paper agent from the
+was added after the first results and judges no line. Verdicts marked * were read by us from the
 written line and the counts; the study record gives the counts.
 
 ### 7.1 The return-turn replay (Qwen3.8-27B; BFCL v3 multi_turn_miss_func)
@@ -178,7 +178,7 @@ written line and the counts; the study record gives the counts.
 |---|---|---|---|
 | Validity V-1 (per history) | "the gap reproduces on history h" only if D(KL-tools-3 - shipped) >= +10 AND p < 0.05 AND D > 2 x F (F = the replay noise, at least 2) | HS\*: **not met** (+8, p 0.17). HT\*: **met** (+27, p 3.5e-6) | E7.2 |
 | Validity V-2 (both histories) | D > 0 on each history AND by-entry D >= +16 AND p < 0.01 AND D > 2 x F | **met** (+35, 40 / 10, p 2.4e-5). The replay is valid; the analysis set is HT\* (V-1 holds on one history); reading "mixed" | E7.2 |
-| Diagonal check (an expectation, across machines after an amendment) | a file on its own history repeats the live call on 90 % or more of the units | 95.0 % and 89.4 % | E7.2 |
+| Diagonal check (an expectation, across machines after an amendment) | a file on its own history repeats the live call on 90 % or more of the units | call / no call agrees in 95.0 % and 89.4 % (live no call 32 and 57, replay no call 40 and 58) | E7.2 |
 | Step 1, "carries" | an arm carries iff its share of the gap on the analysis set is >= 0.60 AND p < 0.05 AND D > 2 x F; clear iff share <= 0.30 AND p >= 0.05; else partial. Exactly one side must carry, or the hunt stops | raises partial (0.48), cuts clear (0.19): **stop line "diffuse at the side level"**; no step 2 line read; no candidate map built | E7.8 |
 | P-1, the parent | "on identical prompts the shipped map misses the returned tool less often than the parent" HELD iff D(BF16 - shipped) > 0 on every history with complete cells AND p < 0.05 AND D > 2 x F | **held\*** (one history complete: 61 against 36, 33 / 8, p 1.1e-4) | E7.4 |
 | S-1, sampling | "the gap holds when the model samples" HELD iff D per seed > 0 for each of 3 seed bases AND the by-entry sign test over the 3 seeds and both histories has p < 0.05 | **held** (+49, +49, +42; 91 / 22, p 3.7e-11) | E7.7 |
@@ -249,7 +249,7 @@ never pooled. The block-type read of the first reply (E8.2) is a report with no 
 | Second sealed part, the wording fixed with the lines | L-AS holds: "a property of the fit recipe, not of one draw"; L-AS does not hold: "seen on the development set only"; C fails: "the sealed set did not show the known gap of the candidate map; the line was not read". In no case is "below shipped" claimed | the wording for "C fails" applies | E8.6 |
 | Families of fits, the twin-spread lines (written before the family fits) | "the gap is outside the twin spread" iff the families do not overlap AND the mean gap is 2 x the larger family range or more AND the by-entry sign test has p < 0.01; "inside" iff the families overlap OR the mean gap is under the larger range; the paper's general sentence about the parent stays only if "outside" holds under both miss rules | **inside the twin spread** under both rules (no overlap; mean gap +38.2 against ranges of 40 and 44; by entry 98 / 36 and 95 / 36): the sentence is withdrawn | E8.7 |
 | Classifier check (pass line before any label) | Cohen's kappa of two blind readers is 0.8 or more AND the precision of the class "says the tool is absent" is 0.9 or more on the replies where both readers agree | first classifier: **fail** (kappa 0.97; precision 45 / 73 = 0.62). Second classifier, on a fresh sample: **pass** (kappa 0.98; precision 45 / 45) | E8.7 |
-| Family control on the absence-belief count (the family rule, written before the rows) | family A is above family B iff every member of A is above every member of B AND the mean gap is 2 x the larger range or more AND p < 0.01 | **not separated**: every member above, by entry 78 / 11 (p 1.4e-13), mean gap +36.2 against 38. The size clause was amended AFTER the read (the nearest members are apart by the larger range or more: 21 against 19); the sealed half of that set is the test of the amended rule and is not read | E8.7 |
+| Family control on the absence-belief count (the family rule, written before the rows) | family A is above family B iff every member of A is above every member of B AND the mean gap is 2 x the larger range or more AND p < 0.01 | **not separated**: every member above, by entry 78 / 11 (p 1.4e-13), mean gap +36.2 against 38. The size clause was amended AFTER the read (the nearest members are apart by the larger range or more: 21 against 19); the sealed half of that set is the test of the amended rule; it is not reported in this document | E8.7 |
 | Cost of stripped thinking, the reading words | "the lever is free on these turns" iff the by-entry sign test has p >= 0.05 AND the loss is 2 % of the scored earlier turns or less; "it costs X" iff a loss with p < 0.05 | **free on these turns** for both files (194 against 193 of 216; 192 against 193) | E8.8 |
 
 ### 8.3 Results of 2026-11-28: the tool rule on tau3-bench, its release guards, the designed fits, BFCL in BF16's setup

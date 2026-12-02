@@ -1,4 +1,4 @@
-"""G-G statistics pass (docs/paper/GAPS.md # G-G). CPU only, deterministic.
+"""G-G statistics pass (evidence/LINES.md; record section G-G). CPU only, deterministic.
     python -X utf8 scripts/gg_stats.py      -> results/gg-stats.txt
 
 For every AppWorld count in the draft that has per-task files in data/appworld/:

@@ -1,4 +1,4 @@
-"""B1 recall population generator (docs/paper/GAPS.md # B1; design written before any run). Deterministic, CPU only.
+"""B1 recall population generator (evidence/LINES.md; record section B1; design written before any run). Deterministic, CPU only.
 
     python -I -X utf8 tools/b1/b1_gen.py --lib <CPython 3.12 Lib dir> --tokenizer <Qwen3.8 tokenizer.json> \
         --out lab/b1/population.jsonl.gz

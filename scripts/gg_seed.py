@@ -60,6 +60,13 @@ COMP = [
     # W2-K rows last (scored 21:5x, after the first G-G run): the rows above keep their bootstrap draws
     ("W2-K: noH2 (exact head) vs W2-K (3-bit head)", "noH2", "W2-K", "", (106, 107)),
     ("W2-K vs shipped", "W2-K", "shipped", "", (106, 107)),
+    # paper v1.5 (11-29, report only; appended last so that every row above keeps its bootstrap draws): each map
+    # against BF16 on seeds 106 + 107, for the statement that the codec and fits, not a task gate, reach BF16
+    ("v1.5: U1 vs BF16", "U1", "BF16", "", (106, 107)),
+    ("v1.5: H1 vs BF16", "H1", "BF16", "", (106, 107)),
+    ("v1.5: V5bc vs BF16", "V5bc", "BF16", "", (106, 107)),
+    ("v1.5: V5cc vs BF16", "V5cc", "BF16", "", (106, 107)),
+    ("v1.5: V5tc vs BF16", "V5tc", "BF16", "", (106, 107)),
 ]
 
 

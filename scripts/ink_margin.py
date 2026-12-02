@@ -1,4 +1,4 @@
-"""G-C2 (docs/paper/GAPS.md): graded recall for Inkling 2 Mini. The 44 items of the G3 benches (24 needles of
+"""G-C2 (evidence/LINES.md): graded recall for Inkling 2 Mini. The 44 items of the G3 benches (24 needles of
 ink_needle_depth.py --n 24, 20 copies of ink_code_needle.py --n 20; the same documents, questions and order, rebuilt
 here), teacher-forced on a running llama-server:
   prompt  = the server's own rendering (/apply-template) of the bench request: one user message, chat_template_kwargs

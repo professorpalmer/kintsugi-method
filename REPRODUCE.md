@@ -28,8 +28,18 @@ byte-identical to the one in this repository (Python 3.12 and the pinned package
 | Graded margins of the two baselines | `scripts/gb2_score.py` | `data/margins/gb2/` | `results/gb2-result.txt` | Section 4.3; E1.33 |
 | B1 held-out recall population test | `scripts/b1/b1_score.py --dir data/b1/out` | `data/b1/` | `results/b1-result.txt` | Section 4.3, Figure 4; E1.34 |
 | B1c same-box confirmation | `scripts/b1/b1c_score.py --dir data/b1c/out` | `data/b1c/` | `results/b1c-result.txt` | E1.35 |
-| KL comparisons of the first batch | `scripts/kl/kl_docs.py <p1/p2> <base> <map>...` | `data/kl/` | `results/kl.txt` | Table 3; E1.1-E1.3, E1.8, E1.9, E1.28-E1.30 |
+| KL comparisons of the first batch | `scripts/kl/kl_docs.py <p1/p2> <base> <map>...` | `data/kl/` | `results/kl.txt` | Tables 2 and 3, Figure 3; E1.1-E1.3, E1.8, E1.9, E1.28-E1.30, E14.4 (the AppWorld KL-tools file V5tc-h32) |
 | Figures 1-9 | `scripts/make_figs.py` | the above | `paper/figs/` | Figures 1-9 |
+
+### Numbers of version 1.5
+
+| Number in the paper | Where to read it after `reproduce.py` |
+|---|---|
+| Each map against BF16 on seeds 106 + 107 (E10.1): U1 +16, H1 +23, V5bc -4, V5cc -28, V5tc +66, with intervals and p; on seed 106 U1 and H1 above BF16 (sign p 0.049, 0.0035) | `results/gg-seed.txt`, the five rows "v1.5: ... vs BF16" |
+| The shipped file above BF16 in BF16's setup: +56, seed-level p 0.014, [+11, +101] (E5.5) | `results/gg-seed.txt`, row "W2-S vs BF16" |
+| The figure check and its mutation self-test (E10.3) | the output of `reproduce.py` (figure numbers against `paper/figs/figvalues.json`; `scripts/fig_selftest.py`) |
+| KL of the AppWorld KL-tools file: -8.1 % [-9.2, -7.0], 255 of 295 documents (E14.4) | `results/kl.txt`, the pair V3ac-h32 / V5tc-h32 |
+| The tool rule r1 on BF16 and on our file, held-out telecom, seeds 300 + 301: 86 -> 104, 72 -> 103, the mean interaction +0.116 (E10.4); without the rule 72 against 86, 8 / 22, exact two-sided p 0.016, by task 16 / 2 (E14.5) | `data/scores/v14-recount-1128-lab.txt`, PART 14c (a lab result table; the interval and the permutation p are the study's) |
 
 ### Numbers of version 1.4
 
@@ -57,7 +67,7 @@ text (`data/README.md` gives the columns and the cell names; Appendix A of the p
 
 | Number in the paper | Where to read it after `reproduce.py` |
 |---|---|
-| Live return turns 32 / 200 against 57 / 198 (35 / 10, p 2.5e-4); replay noise 0 of 200; replay equal to the live call 95.0 % and 89.4 % | `results/v13-habits.txt`, parts (1b), (1c) |
+| Live return turns 32 / 200 against 57 / 198 (35 / 10, p 2.5e-4); replay noise 0 of 200; replay agrees with the live call on call / no call 95.0 % and 89.4 % (live no call 32 and 57, replay no call 40 and 58; the 35 / 10 pair and its p are live counts) | `results/v13-habits.txt`, parts (1b), (1c) |
 | Table H1: every pair under rule 1 and rule 2 (the 2 x 2, BF16 against the shipped file on one 80 GB card 61 / 36 and 77 / 59, the setup effect 36 against 40, stripped thinking, effort xhigh, wordings (a)-(c)) | part (1d) |
 | Sampling on three seeds: +49, +49, +42; by entry +140 (91 / 22) | part (1e) |
 | Prompt-length halves | part (1f) |
@@ -85,6 +95,8 @@ record named in each row holds the raw material.
 | The serving-side check (what the client receives against what the model samples) and the block types of the sampled reply | they need the token ids and the text of the sampled replies | E7.19, E8.2 | the record "Inkling thinking probe" |
 | The serving-side test: which blocks were given back, and the reading of the discordant tasks | the per-task outcomes are here (`data/habits/inkling-serving-*.csv`); the proxy's logs and the transcripts of the full runs hold benchmark content | E8.3 | the record "Inkling serving-side test" |
 | The coding-agent runs | they are a third party's public board, not our data | E6.16, E6.16b | the board's own repository (the commit is in E6.16b) |
+| Stripped thinking on AppWorld (version 1.5; two seeds, 168 tasks each) | the task outputs hold benchmark content; the counts and the McNemar tests are in the row | E14.1 | the record "strip thinking on AppWorld" |
+| Patch 0050 for the lab that asked, and the same reading in Kintsugi for Inkling 2 Mini v1.0.2 (version 1.5) | they need the raw replies, the AppWorld task outputs and the server logs of a rented box | E14.2, E14.3 | the records "patch 0050" and "Inkling v1.0.2" |
 
 The blind recount (E7.14) read the raw rows; `scripts/v13_habits.py` on `data/habits/` gives the same counts.
 

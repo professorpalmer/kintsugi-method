@@ -1,5 +1,5 @@
 # Public copy for the Kintsugi-method paper repository (paths point into this repository).
-"""Paper v1.2, items 1 and 7 of docs/paper/V1.2-CHANGES.md (CPU only, deterministic; per-task files on disk).
+"""Paper v1.2, items 1 and 7 of lab record V1.2-CHANGES (CPU only, deterministic; per-task files on disk).
 
 Item 1: is the T 1.0 lead of shipped over BF16 larger than the T 0 lead? Difference of leads
   Delta = mean over the four T 1.0 seeds of (shipped - BF16) - (shipped T0 - BF16 T0), in task-runs of 417.

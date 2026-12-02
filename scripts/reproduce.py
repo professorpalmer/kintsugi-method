@@ -3,11 +3,18 @@
     python -m venv .venv && .venv/bin/pip install -r scripts/requirements.txt      (Windows: .venv\\Scripts\\pip)
     .venv/bin/python -X utf8 scripts/reproduce.py
 
-Writes results/*.txt and paper/figs/*, then checks that every figure is byte-identical to the one in the repository
-(the hashes are taken before the figures are redrawn). Exit code 0 only if every step ran and every figure matched.
-Numbers that this repository gives only as lab result tables are in data/scores/ (see README.md).
+Writes results/*.txt and paper/figs/*, then checks the figures in three ways (version 1.5):
+1. the numbers that each figure plots, recomputed from data/ (paper/figs/figvalues.json), equal the committed ones; a
+   data change that moves a plotted number fails here even if the picture looked the same;
+2. the KL values that Figure 3 plots as constants equal the ones recomputed from per-document sums (results/kl.txt);
+   the constants that have no per-item data here are listed, not checked;
+3. every figure is byte-identical to the one in the repository (the hashes are taken before the figures are redrawn);
+then runs the mutation self-test (scripts/fig_selftest.py). Exit code 0 only if every step ran and every check passed.
+Numbers that this repository gives only as lab result tables are in data/scores/ (see REPRODUCE.md).
 """
 import hashlib
+import json
+import re
 import os
 import subprocess
 import sys
@@ -33,7 +40,7 @@ STEPS = [
 ]
 KL = [("p1", ["V3a", "V3b"]), ("p1", ["V3a", "V3c"]), ("p1", ["V3a", "V3h1"]), ("p1", ["V3a", "V3s2"]),
       ("p2", ["V3a", "V3s2"]), ("p1", ["V3ac-h32", "V5bc-h32"]), ("p1", ["V3ac-h32", "V5t"]),
-      ("p1", ["box-V3ac-h32", "box-U1c-h32", "box-H1c-h32"]), ("p2", ["box-V3ac-h32", "box-U1c-h32", "box-H1c-h32"])]
+      ("p1", ["V3ac-h32", "V5tc-h32"]), ("p1", ["box-V3ac-h32", "box-U1c-h32", "box-H1c-h32"]), ("p2", ["box-V3ac-h32", "box-U1c-h32", "box-H1c-h32"])]
 
 
 def run(args, out=None):
@@ -61,14 +68,38 @@ def main():
         kl.append(f"$ kl_docs.py {half} {' '.join(names)}\n" + run(["scripts/kl/kl_docs.py", half] + names))
     with open(os.path.join(ROOT, "results", "kl.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(kl))
-    print("ok   KL comparisons from per-document sums (E1.1-E1.3, E1.8, E1.9, E1.28-E1.30) -> results/kl.txt")
-    before = {f: sha(os.path.join(FIGS, f)) for f in sorted(os.listdir(FIGS))}
+    print("ok   KL comparisons from per-document sums (E1.1-E1.3, E1.8, E1.9, E1.28-E1.30, E14.4) -> results/kl.txt")
+    vpath = os.path.join(FIGS, "figvalues.json")
+    with open(vpath, encoding="utf-8") as f:
+        committed = json.load(f)
+    pics = [f for f in sorted(os.listdir(FIGS)) if f.endswith((".png", ".pdf"))]
+    before = {f: sha(os.path.join(FIGS, f)) for f in pics}
     run(["scripts/make_figs.py"])
-    after = {f: sha(os.path.join(FIGS, f)) for f in sorted(os.listdir(FIGS))}
+    with open(vpath, encoding="utf-8") as f:
+        new = json.load(f)
+    moved = [f"{fig}: {k}" for fig in sorted(set(committed) | set(new))
+             for k in sorted(set(committed.get(fig, {})) | set(new.get(fig, {})))
+             if committed.get(fig, {}).get(k) != new.get(fig, {}).get(k)]
+    print(f"{'ok  ' if not moved else 'FAIL'} figure numbers: {sum(len(v) for v in new.values())} plotted series recomputed from "
+          f"data/, {len(moved)} differ from paper/figs/figvalues.json" + (f": {moved[:8]}" if moved else ""))
+    kl = open(os.path.join(ROOT, "results", "kl.txt"), encoding="utf-8").read()
+    blocks = {}
+    for blk in kl.split("$ kl_docs.py ")[1:]:
+        half = blk.split()[0]
+        for m in re.finditer(r"^(.+?): mean KL ([+-][0-9.]+) %", blk, re.M):
+            blocks.setdefault(f"{m.group(1)} ({half})", float(m.group(2)))
+    want = new["fig3-kl-vs-task"]["kl_checked_against_results_kl"]
+    key = lambda k: k.split(": ", 1)[1] if k.startswith("panel b: ") else k
+    klbad = [f"{k}: figure {v}, results/kl.txt {blocks.get(key(k))}" for k, v in want.items() if blocks.get(key(k)) != v]
+    print(f"{'ok  ' if not klbad else 'FAIL'} Figure 3 KL values: {len(want) - len(klbad)} of {len(want)} equal results/kl.txt"
+          + (f"; differ: {klbad}" if klbad else "") + "; the recall counts and the other KL values of Figure 3 have no per-item "
+          "data here and are listed under 'constants' in figvalues.json, with their evidence rows")
+    after = {f: sha(os.path.join(FIGS, f)) for f in pics}
     bad = [f for f in before if before[f] != after.get(f)]
     print(f"{'ok  ' if not bad else 'FAIL'} figures: {len(before) - len(bad)} of {len(before)} byte-identical" + (f"; differ: {bad}" if bad else ""))
-    if bad:
+    if bad or moved or klbad:
         raise SystemExit(1)
+    print(run(["scripts/fig_selftest.py"]).rstrip())
     print("all steps reproduced; results in results/")
 
 

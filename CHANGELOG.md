@@ -1,5 +1,44 @@
 # Changelog
 
+## v1.5.0 (2026-12-02)
+
+The final version of this report (the long project report and evidence archive). It corrects version 1.4 and adds
+the results of its reviews; Appendix B of the paper lists every change. Later results go to separate, shorter papers.
+
+- New title: "Kintsugi: Where Average KL and Agent Totals Mislead at 2.5 Bits, and What Catches It". New abstract
+  (about 300 words); the history of the versions moved to Appendix B.
+- New Section 4.8b: the method applied for a lab that asked (patch 0050 for Inkling 2 Mini; E14.2; the gate of
+  Kintsugi for Inkling 2 Mini v1.0.2, E14.3; the lab's own report, E11.1). New credits in the Acknowledgements.
+- New analyses that the reviews asked for, each with its row:
+  - each map against BF16 on seeds 106 + 107 (E10.1): the maps that no task gate chose are level with BF16 at the
+    seed level; the shipped map is above it (+56 in the 12 GB setup, E5.2; seed-level p 0.014 in BF16's setup, E5.5);
+  - the lineage of the shipped map from the file headers (E10.2);
+  - the tool rule r1 on BF16, both seeds, matched (E10.4): it also helps BF16, the parent model (86 to 104 of 112),
+    and helps our file more (72 to 103; interaction +0.116 [+0.045, +0.188]); by the words written first the habit
+    is "not separated" from the parent's;
+  - the held-out telecom tasks without the rule: our file 72, BF16 86 of 112 (8 against 22, exact two-sided McNemar
+    p 0.016; lower on 16 tasks, higher on 2; cross-card) (E14.5);
+  - strip the thinking of earlier turns on AppWorld, two seeds: no cost is shown, and it is not shown free (E14.1);
+  - the KL interval of the AppWorld KL-tools file (E14.4);
+  - the trade of KL-tools in Section 4.4 (E6.7) and the 13 cuts alone (+38, p 0.097; E6.5);
+  - the blind recount of the new rows and its corrections (E10.5).
+- Figures: every figure takes its plotted numbers from the data, and the check compares them
+  (`paper/figs/figvalues.json`; mutation self-test `scripts/fig_selftest.py`; E10.3).
+- Corrections: the AppWorld KL-tools file has 8.1 % lower KL than the shipped file, not 7.9 % (7.9 % is the plain
+  file of the same map that the recall gate read); Table 2 and Figure 3 (b) changed, and `results/kl.txt` has the
+  pair (E14.4). The strip-thinking drop for the shipped file on fresh entries is not shown (E8.8). tau3-bench:
+  "level with BF16" holds for the one 278-task run only; the tau3 repair names its effort, one- and two-sided p, the
+  shared simulator seed and the tasks that informed the discovery; the hand-over counts are over all task-runs (the
+  failed-only counts labelled). The abstract: a line written first kept the repaired map out of the release; Inkling
+  2 Mini "is level with" its official weights. The return-turn replay agrees with the live call on call / no call
+  (95.0 % and 89.4 %), not on the reply; 57 of 198 against 32 of 200 are live counts (E7.2). The four-seed
+  first-call counts of Inkling 2 Mini name their rule.
+- The sentences on the sealed half of the private set now say that it is not reported in this document.
+- Persons: contributors are named or written as "they / their".
+- The evidence table: new rows E10.1-E10.5, E11.1, E14.1-E14.5; E5.11 states both KL values with their files.
+  Section numbers W12 and W13 are not used in this copy of the evidence table.
+- README.md is an index; the tables of what each script recomputes moved to REPRODUCE.md.
+
 ## v1.4 (2026-11-28)
 
 Section 4.10 now goes from the diagnosis of a habit to its lever, and to one repair. The claim of this version: repair at
@@ -106,7 +145,8 @@ The central result is now decision-point habits (new Section 4.10). The results 
   build of ours was made to remove a habit.
 - **The return turn of BFCL miss_func (Qwen3.8-27B).** A candidate map has level totals on two agent benchmarks and
   misses the returned tool more often (48 of 198 against 28 of 199; found after the run). The replay of the one
-  deciding call repeats the gap; two miss rules are given everywhere (E7.1, E7.2).
+  deciding call shows the gap on the candidate's history and by entry (call / no call, the outcome that the rule
+  reads); two miss rules are given everywhere (E7.1, E7.2).
 - **The mechanism:** in most misses the model says that the tool is absent, although the updated tool list is in its
   prompt (keyword counts; E7.3). Not explained by prompt length.
 - **Levers on the frozen turn:** three wordings; stripping the thinking of earlier turns removes 62 % (rule 1) and

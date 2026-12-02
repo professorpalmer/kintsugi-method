@@ -19,6 +19,11 @@ Sources by output file (the paper numbers figures by the file prefix; every numb
   the per-unit outcome file return-turn-units.csv (E7.2, E7.4-E7.6).
 - fig9-inkling-first-call: Inkling 2 Mini, first replies with no code block per seed and arm, from the per-unit outcome file
   inkling-firstcall-units.csv (E7.11).
+Every figure also writes the numbers it plots into figvalues.json next to the figures (sorted keys, floats rounded to
+6 places). The check of the evidence repository compares that file, recomputed from the data, with the committed one:
+a data change that moves a plotted number fails the check even when the picture would look the same. Numbers that
+have no per-item data in the record are listed under "constants" with their evidence row, so that the check can say
+which numbers it did not recompute.
 Style: light theme, Okabe-Ito colours (colour-blind safe) plus distinct markers / hatches (readable in grayscale). Legends
 are outside the plot area.
 """
@@ -35,7 +40,30 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "paper", "figs")
 OK = {"black": "#000000", "orange": "#E69F00", "sky": "#56B4E9", "green": "#009E73", "yellow": "#F0E442",
       "blue": "#0072B2", "verm": "#D55E00", "purple": "#CC79A7", "grey": "#777777"}
+if os.environ.get("FIGS_ROOT"):      # the mutation self-test runs the same code on a copy of the data
+    _REL = os.path.relpath(OUT, ROOT)
+    ROOT = os.environ["FIGS_ROOT"]
+    OUT = os.path.join(ROOT, _REL)
+if os.environ.get("FIGS_OUT"):       # write to another folder (a copy of a figure); the default is unchanged
+    OUT = os.environ["FIGS_OUT"]
+# Panel (b) of fig3 plots the KL of the AppWorld file V5tc-h32 (-8.1 %, E14.4); panel (a) keeps the plain V5t
+# file of the same map (-7.9 %, E1.9). The check of reproduce.py compares both with results/kl.txt.
+KLT_B = float(os.environ.get("FIG3B_KLTOOLS", "-8.1"))
 CAP = 5.0
+VAL = {}
+
+
+def rec(fig, key, v):
+    """store a plotted number (or list of numbers) of one figure for figvalues.json"""
+    def clean(x):
+        if isinstance(x, (list, tuple, np.ndarray)):
+            return [clean(y) for y in x]
+        if isinstance(x, (np.integer,)):
+            return int(x)
+        if isinstance(x, (float, np.floating)):
+            return None if np.isnan(x) else round(float(x), 6)
+        return x
+    VAL.setdefault(fig, {})[key] = clean(v)
 plt.rcParams.update({"font.size": 9, "axes.titlesize": 9.5, "axes.labelsize": 9, "legend.fontsize": 8,
                      "figure.dpi": 100, "savefig.dpi": 300, "axes.spines.top": False, "axes.spines.right": False,
                      "font.family": "DejaVu Sans", "pdf.fonttype": 42, "svg.hashsalt": "kintsugi"})
@@ -56,6 +84,7 @@ def jl(path):
 
 AW = os.path.join(ROOT, "data", "appworld")
 GGSEED = os.path.join(ROOT, "results", "gg-seed.json")
+GGSEED_TN = os.path.join(ROOT, "results", "gg-seed-tn.json")
 
 
 def aw_score(stem):
@@ -65,9 +94,9 @@ def aw_score(stem):
     return sum(int(r[1]) for r in rows), len(rows)
 
 
-def seed_level(label):
+def seed_level(label, path=None):
     """one comparison of the seed-clustering script: total, cluster-robust interval, design-effect p, per-seed D"""
-    with open(GGSEED, encoding="utf-8") as f:
+    with open(path or GGSEED, encoding="utf-8") as f:
         for c in json.load(f)["comparisons"]:
             if c["label"] == label:
                 return c
@@ -89,7 +118,9 @@ def pfmt(p):
 
 # ------------------------------------------------------------------ Fig 1
 def fig1():
-    # (name, KL change % vs shipped/start, recall items lost at 117k, kind, note)
+    # (name, KL change % vs shipped/start, recall items lost at 117k, kind). No per-item gate data is in the record of
+    # this figure: these are constants of the evidence rows, recorded as such in figvalues.json. The KL values that the
+    # evidence repository recomputes from per-document sums (results/kl.txt) are listed in KL_SRC and checked there.
     maps = [("shipped", 0.0, 0, "ref"), ("KL-group", -9.3, 2, "real"), ("KL-table A*", -8.5, 1, "fragile"),
             ("KL-table B*", -10.6, 1, "margin"), ("KL-only winner", -7.0, 0, "pass"), ("KL-tools", -7.9, 0, "pass"),
             ("Uniform", -3.8, 1, "fragile"), ("HAWQ-style", 12.7, 1, "fragile")]
@@ -98,6 +129,14 @@ def fig1():
            "margin": dict(marker="D", s=55, c=OK["verm"], ec=OK["black"]),
            "fragile": dict(marker="o", s=60, c="white", ec=OK["orange"], linewidths=1.8),
            "pass": dict(marker="s", s=55, c=OK["blue"], ec=OK["black"])}
+    KL_SRC = {"KL-group": ("V3s2 against V3a", "p1"), "KL-only winner": ("V5bc-h32 against V3ac-h32", "p1"),
+              "KL-tools": ("V5t against V3ac-h32", "p1"), "KL-tools (b)": ("V5tc-h32 against V3ac-h32", "p1"),
+              "Uniform": ("box-U1c-h32 against box-V3ac-h32", "p1"),
+              "HAWQ-style": ("box-H1c-h32 against box-V3ac-h32", "p1")}
+    rec("fig3-kl-vs-task", "constants", {"panel a (name: KL %, recall items lost; E1.3, E1.6-E1.9, E1.28, E1.29)":
+                                         {n: [x, y] for n, x, y, _ in maps}})
+    rec("fig3-kl-vs-task", "kl_checked_against_results_kl", {f"{v[0]} ({v[1]})": x for n, x, _, _ in maps
+                                                             for k, v in KL_SRC.items() if k == n})
     lab = {"ref": "shipped (reference)", "real": "lost a needle and a copy (gate)", "margin": "needle below 0 (margin probe)",
            "fragile": "lost only the fragile copy item", "pass": "full recall (24/24 + 20/20)"}
     fig, ax = plt.subplots(1, 2, figsize=(7.2, 3.4), gridspec_kw={"width_ratios": [1.15, 1]})
@@ -119,13 +158,17 @@ def fig1():
     ax[0].legend(loc="upper center", frameon=False, fontsize=7, ncol=2, bbox_to_anchor=(0.5, -0.3),
                  columnspacing=0.8, handletextpad=0.3)
     # (b) AppWorld test_challenge, seeds 106 + 107: difference to the shipped file against the KL change (p1)
-    rows = [("KL-tools", -7.9, "V5tc vs shipped", "top"), ("band only", 4.1, "S-fd vs shipped", "top"),
+    rows = [("KL-tools", KLT_B, "V5tc vs shipped", "top"), ("band only", 4.1, "S-fd vs shipped", "top"),
             ("HAWQ-style", 12.7, "H1 vs shipped", "top"), ("uniform", -3.8, "U1 vs shipped", "bottom"),
             ("KL-only winner", -7.0, "V5bc vs shipped", "bottom-right"), ("KL-table B", -8.8, "V5cc vs shipped", "left")]
     seen = set()
     for n, x, key, side in rows:
         c = seed_level(key)
         tot, (lo, hi) = c["total"], c["ci"]
+        rec("fig3-kl-vs-task", f"panel b {key}", [x, tot, lo, hi, c["p_design"]])
+        src = {"KL-tools": "KL-tools (b)", "HAWQ-style": "HAWQ-style", "uniform": "Uniform", "KL-only winner": "KL-only winner"}.get(n)
+        if src:
+            VAL["fig3-kl-vs-task"]["kl_checked_against_results_kl"][f"panel b: {KL_SRC[src][0]} ({KL_SRC[src][1]})"] = x
         keeps = c["p_design"] < 0.05 and (all(d > 0 for d in c["D"]) or all(d < 0 for d in c["D"]))
         lab = "seed-level p < 0.05, same sign on both seeds" if keeps else "not significant at the seed level"
         ax[1].errorbar(x, tot, yerr=[[tot - lo], [hi - tot]], fmt="o" if keeps else "s", ms=7,
@@ -154,11 +197,26 @@ def fig1():
 # ------------------------------------------------------------------ Fig 2
 def fig2():
     pairs = ["100 + 101\n(selection)", "102 + 103\n(fresh)", "104 + 105\n(fresh)"]
-    arms = [("shipped (selected)", [302, 294, 292], OK["black"], "*", "-"),
-            ("BF16 (never selected)", [281, 293, 294], OK["blue"], "s", "-"),
-            ("KL-tools", [301, np.nan, 299], OK["orange"], "^", "--"),
-            ("author's fits", [288, np.nan, 289], OK["green"], "v", "--"),
-            ("KL-only winner", [285, np.nan, 296], OK["verm"], "D", "--")]
+    # per-task score files of AppWorld test_normal; a missing seed pair is not run for that arm
+    stems = {"shipped (selected)": (["v3ac", "v3ac-s101"], ["kship-s102", "kship-s103"], ["pv3ac-s104", "pv3ac-s105"]),
+             "BF16 (never selected)": (["bf16o-s100", "bf16o-s101"], ["bf16f-s102", "bf16f-s103"], ["pbf16-s104", "pbf16-s105"]),
+             "KL-tools": (["v5t-s100", "v5t-s101"], None, ["pv5tc-s104", "pv5tc-s105"]),
+             "author's fits": (["v2body", "v2body-s101"], None, ["pv2body-s104", "pv2body-s105"]),
+             "KL-only winner": (["v5bc", "v5bc-s101"], None, ["pv5bc-s104", "pv5bc-s105"])}
+    style = {"shipped (selected)": (OK["black"], "*", "-"), "BF16 (never selected)": (OK["blue"], "s", "-"),
+             "KL-tools": (OK["orange"], "^", "--"), "author's fits": (OK["green"], "v", "--"),
+             "KL-only winner": (OK["verm"], "D", "--")}
+    arms = []
+    for n, sp in stems.items():
+        v = [np.nan if s is None else sum(aw_score(x)[0] for x in s) for s in sp]
+        rec("fig6-seed-pairs", f"score {n}", v)
+        arms.append((n, v) + style[n])
+    # the shipped - BF16 gap per seed pair with its cluster-robust interval and seed-level p (gg_seed_tn, E5.28)
+    g = []
+    for lab in ("shipped vs BF16, selection seeds", "shipped vs BF16, 102+103", "shipped vs BF16, 104+105"):
+        c = seed_level(lab, GGSEED_TN)
+        g.append((c["total"], c["ci"][0], c["ci"][1], c["p_design"]))
+        rec("fig6-seed-pairs", f"gap {lab}", [c["total"], c["ci"][0], c["ci"][1], c["p_design"]])
     fig, ax = plt.subplots(1, 2, figsize=(7.2, 3.5))
     x = np.arange(3)
     for n, v, c, m, ls in arms:
@@ -170,15 +228,14 @@ def fig2():
     ax[0].set_ylabel("AppWorld test_normal task-runs (of 336)")
     ax[0].set_title("(a) Score per seed pair")
     ax[0].legend(frameon=False, fontsize=7, loc="upper center", ncol=3, bbox_to_anchor=(0.5, -0.24), columnspacing=0.8, handletextpad=0.4)
-    g = [(21, -1, 43, 0.057), (1, -22, 24, 0.93), (-2, -25, 21, 0.87)]   # cluster-robust 95 %, seed-level p (E5.28)
     for i, (p, lo, hi, pv) in enumerate(g):
         ax[1].errorbar(i, p, yerr=[[p - lo], [hi - p]], fmt="o", ms=8, color=OK["black"] if i == 0 else OK["blue"],
                        mfc=OK["black"] if i == 0 else "white", mew=1.6, capsize=4)
-        ax[1].annotate(f"{p:+d}\np = {pv:g}", (i, hi), xytext=(0, 4), textcoords="offset points", ha="center", fontsize=7.5)
+        ax[1].annotate(f"{p:+d}\np = {pv:.2g}", (i, hi), xytext=(0, 4), textcoords="offset points", ha="center", fontsize=7.5)
     ax[1].axhline(0, color=OK["grey"], lw=0.8, ls=":")
     ax[1].set_xticks(x); ax[1].set_xticklabels(pairs); ax[1].set_xlim(-0.5, 2.5); ax[1].set_ylim(-32, 58)
     ax[1].set_ylabel("shipped - BF16 (task-runs of 336)\ncluster-robust 95 %")
-    ax[1].set_title("(b) The +21 lead on the selection seeds")
+    ax[1].set_title(f"(b) The {g[0][0]:+d} lead on the selection seeds")
     fig.tight_layout()
     save(fig, "fig6-seed-pairs")
 
@@ -191,6 +248,7 @@ def fig3():
         X = [r for r in jl(os.path.join(ROOT, f"data/margins/gb2/{t}.jsonl")) if "item" in r]
         assert [r["item"] for r in X] == [r["item"] for r in S]
         gb[t] = np.array([min(a["min"], CAP) - min(b["min"], CAP) for a, b in zip(X, S)])
+        rec("fig5-item-margins", f"sorted {t}", np.sort(gb[t]))
     box = os.path.join(ROOT, "data/margins/gc2")
     gc = {}
     for arm in "bcd":
@@ -201,6 +259,7 @@ def fig3():
                 assert [r["item"] for r in A] == [r["item"] for r in X]
                 d += [min(x["min"], CAP) - min(a["min"], CAP) for a, x in zip(A, X)]
         gc[arm] = np.array(d)
+        rec("fig5-item-margins", f"sorted {arm}", np.sort(gc[arm]))
     fig, ax = plt.subplots(1, 2, figsize=(7.2, 3.4))
     for t, c, m, n in (("U1", OK["orange"], "o", "uniform baseline"), ("H1", OK["blue"], "s", "HAWQ-style baseline")):
         v = np.sort(gb[t])
@@ -240,6 +299,7 @@ def fig4():
         for i, (n, key, c, h) in enumerate(arms):
             sc = [aw_score(f"{key}-s{s}") for s in seeds]
             vals = [v for v, _ in sc]
+            rec("fig7-inkling-appworld", key, vals)
             ax.bar(np.arange(len(seeds)) + (i - (len(arms) - 1) / 2) * w, vals, w, color=c if not h else "white", edgecolor=c,
                    hatch=h, lw=1.2, label=f"{n}: {sum(vals)} / {sum(k for _, k in sc)}")
         ax.set_xticks(np.arange(len(seeds))); ax.set_xticklabels([str(s) for s in seeds])
@@ -284,6 +344,8 @@ def fig6():
     rows = {m.group(1): [float(x) for x in m.groups()[1:]] for m in pat.finditer(res)}
     fl = re.search(r"F_L = max\(run [0-9.]+, \|L\(V2body\)\| [0-9.]+\) = ([0-9.]+); F_C = .*? = ([0-9.]+)", res)
     FL, FC = float(fl.group(1)), float(fl.group(2))
+    rec("fig4-b1-recall-population", "rows", rows)
+    rec("fig4-b1-recall-population", "F_L F_C", [FL, FC])
     order = [("V3s2", "KL-\ngroup"), ("V5a", "KL-\ntable A"), ("V5c", "KL-\ntable B"), ("V5bc", "KL-only\nwinner"),
              ("V5tc", "KL-\ntools"), ("U1", "uni-\nform"), ("H1", "HAWQ-\nstyle*"), ("V2body", "author's\nfits*")]
     fig, ax = plt.subplots(1, 2, figsize=(7.2, 3.6), gridspec_kw={"width_ratios": [1.9, 1]})
@@ -321,6 +383,8 @@ def fig6():
             g = (k[0] if k[0] != "twin" else "twin", k[2])
             acc.setdefault(g, []).append(min(X[k]["min"], CAP) - min(S[k]["min"], CAP))
     groups = ["64000", "117000", "245000", "twin"]
+    rec("fig4-b1-recall-population", "V5c by depth", {f"{g} {fam}": float(np.mean(acc[(g, fam)]))
+                                                     for g in groups for fam in ("needle", "copy")})
     names = ["64k", "117k", "245k", "shallow\ntwins"]
     w = 0.36
     for j, (fam, c, hatch) in enumerate((("needle", OK["verm"], ""), ("copy", OK["blue"], "//"))):
@@ -346,6 +410,7 @@ def fig_bf16():
     ship = [aw_score(("t3-pv3ac" if s < 108 else "w2-pv3ac") + f"-s{s}")[0] for s in seeds]
     bf = [aw_score(f"w2-pbf16-s{s}")[0] for s in seeds]
     ws = [aw_score(f"w2-pv3acB-s{s}")[0] for s in (106, 107)]
+    rec("fig2-bf16-per-seed", "shipped BF16 W2-S", [ship, bf, ws])
     fig, ax = plt.subplots(1, 2, figsize=(7.2, 3.3), gridspec_kw={"width_ratios": [1.25, 1]})
     x, w = np.arange(4), 0.27
     ax[0].bar(x - w, ship, w, color=OK["black"], edgecolor=OK["black"], lw=1.2, label="shipped 2.47-bit file, 12 GB setup")
@@ -364,6 +429,7 @@ def fig_bf16():
     for i, (n, key, c, m) in enumerate(rows):
         r = seed_level(key)
         tot, (lo, hi) = r["total"], r["ci"]
+        rec("fig2-bf16-per-seed", key, [tot, lo, hi, r["p_design"]])
         ax[1].errorbar(tot, len(rows) - 1 - i, xerr=[[tot - lo], [hi - tot]], fmt=m, ms=7, color=c, mfc=c, capsize=4)
         ax[1].annotate(f"{tot:+d}  [{lo:+.0f}, {hi:+.0f}]\nseed-level p = {pfmt(r['p_design'])}", (tot, len(rows) - 1 - i),
                        xytext=(0, 9), textcoords="offset points", ha="center", fontsize=7)
@@ -385,6 +451,8 @@ def fig_return_turn():
 
     def tot(names, k):
         return sum(cells[n][k] for n in names), sum(cells[n][0] for n in names)
+
+    rec("fig8-return-turn", "cells (units, rule 1, rule 2)", {k: v for k, v in sorted(cells.items())})
 
     ship = (OK["black"], "", "shipped 2.47-bit file")
     kt3 = (OK["orange"], "xx", "KL-tools-3 (candidate map)")
@@ -432,6 +500,7 @@ def fig_first_call():
             ("P2", OK["grey"], "xx", "public 2-bit file (UD-Q2_K_XL), our engine, 12 GB card"),
             ("P1", OK["black"], "", "M2 (ours), 12 GB card")]
     seeds = sorted({s for (a, s) in acc if all((x[0], s) in acc for x in arms)})
+    rec("fig9-inkling-first-call", "arm seed (calls, no code)", {f"{a} {s}": v for (a, s), v in sorted(acc.items()) if s in seeds})
     fig, ax = plt.subplots(figsize=(5.6, 3.2))
     w = 0.26
     for j, (arm, c, hatch, lab) in enumerate(arms):
@@ -451,6 +520,18 @@ def fig_first_call():
     save(fig, "fig9-inkling-first-call")
 
 
+FIGS = {"fig1-workflow": "fig5", "fig2-bf16-per-seed": "fig_bf16", "fig3-kl-vs-task": "fig1",
+        "fig4-b1-recall-population": "fig6", "fig5-item-margins": "fig3", "fig6-seed-pairs": "fig2",
+        "fig7-inkling-appworld": "fig4", "fig8-return-turn": "fig_return_turn", "fig9-inkling-first-call": "fig_first_call"}
+
 if __name__ == "__main__":
-    fig5(); fig_bf16(); fig1(); fig6(); fig3(); fig2(); fig4(); fig_return_turn(); fig_first_call()
-    print("figures written to", os.path.abspath(OUT))
+    import sys
+    only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else list(FIGS)
+    for name in only:
+        globals()[FIGS[name]]()
+    os.makedirs(OUT, exist_ok=True)
+    path = os.path.join(OUT, "figvalues.json" if only == list(FIGS) else "figvalues-partial.json")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(VAL, f, indent=1, sort_keys=True)
+        f.write("\n")
+    print("figures written to", os.path.abspath(OUT), "; plotted numbers in", os.path.basename(path))

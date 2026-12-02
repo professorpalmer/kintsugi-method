@@ -1,4 +1,4 @@
-"""B1c scorer (docs/paper/GAPS.md # B1c, line written before any B1c run). Deterministic.
+"""B1c scorer (evidence/LINES.md; record section B1c, line written before any B1c run). Deterministic.
     python -I -X utf8 tools/b1/b1c_score.py --dir logs/b1c/box/out [--out logs/b1/b1c-result.txt]
 
 The B1 statistic of tools/b1/b1_score.py, unchanged, for the two B1c arms only (shipped and V5c on ONE box):

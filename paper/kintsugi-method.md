@@ -1,35 +1,33 @@
-# Kintsugi: Task-Gated Repair Reaches Full-Precision Agent Scores at 2.5 Bits
+# Kintsugi: Where Average KL and Agent Totals Mislead at 2.5 Bits, and What Catches It
 
 Cary Palmer
 
-*Version 1.4 (2026-11-28). Every number cites a row of `evidence/EVIDENCE.md` as [E#.#]; `README.md` says how to recompute each one. Appendix B lists what each version changed.*
+*Version 1.5.0 (2026-12-02). Every number cites a row of `evidence/EVIDENCE.md` as [E#.#]; `REPRODUCE.md` says how to recompute each one. Appendix B lists what each version changed.*
+
+*Status of this document.* This is the long project report and evidence archive of the Kintsugi work. Version 1.5
+corrects version 1.4 and adds the results of its reviews (Appendix B lists every change). It is the final version of
+this report. Later results go to separate, shorter papers.
 
 ---
 
 ## Abstract
 
-Low-bit quantization is usually tuned on an average error such as KL divergence. The Kintsugi method gates every
-change and every repair on task probes next to KL, with pass lines written before each run. On two model families,
-the 12 GB builds from this loop, at about 2.5 bits per coded weight, reach the agent scores of the full-precision
-weights: on Qwen3.8-27B the shipped build and the map that the loop repaired; on Inkling 2 Mini our map (AppWorld 596
-against 592 of 672). In BF16's exact setup the 27B build passes 507 against 461 of 800 BFCL multi-turn entries
-([+21, +71]; "above BF16 in the same setup" by the words written first). Average KL would have picked lower-scoring
-27B maps. Such results sit at single decisions that a benchmark total hides: decision-point habits. Others have
-reported such changes. We add a procedure: diagnose one habit (a turn-type split, then a replay of the deciding call),
-find its cheapest lever (prompt, serving stack, weights), state its cost, and confirm the repair on unused data.
-(1) Qwen3.8-27B, BFCL: when a held-back tool returns, the model often says that the tool is absent. At temperature
-0.001 in one setup, BF16 misses 61 of 200 such turns and our build 36 (p = 1.1e-4). Stripping earlier thinking from
-the prompt removes 40-62 % of the build's misses.
-(2) Inkling 2 Mini, four seeds: the first reply has no code in 43 % of calls for the official weights and 11 % for our
-map; the model wrote its action as a tool call, which the server dropped. With one code tool declared, no first reply
-is dead.
-(3) Qwen3.8-27B, tau3-bench telecom: the agent hands the user to a person too early. At reasoning effort xhigh, a
-141-word general rule, written on one half of the telecom tasks, lifts the held-out half from 37 to 50 of 56
-(p = 0.0012) and a second seed from 35 to 53. With no user who can act it costs BFCL multi-turn tasks (151 to 140 of
-200, at medium effort), so it ships off by default.
-So repair at the decision point is shown outside the weights: habit (3) is repaired with a full held-out confirm, and
-habits (1) and (2) have repairs with supporting evidence (fresh entries for (1), reading words written first for (2)),
-each with its cost. Repair inside the weights is open: fits designed against the absence belief of (1) did not lower it. We did not invent the quantizer, the trellis codec or the 27B bit allocation.
+Low-bit quantization is usually tuned on an average error such as KL divergence. We gate every bit map of 12 GB
+builds (about 2.5 bits per weight) on task probes, with pass lines written before each run. On Qwen3.8-27B, six maps
+of one size and codec score 586 to 680 of 834 AppWorld task-runs, out of KL order. Uniform and HAWQ-style maps are
+level with BF16 at the seed level (630 and 637 against 614; intervals down to -32 and -24; the two seeds go opposite
+ways). The gate catches
+lower-KL maps that lose (586). A repaired map, found by class-level KL, scores above BF16 on four seeds (+140 of
+1,668); a line written first kept it out of the release. The shipped file passes 507 against 461 of 800 BFCL
+multi-turn entries in BF16's setup, and is level with BF16 in one run on 278 tau3-bench tasks (214 against 216). A
+second family, Inkling 2 Mini, is level with its official weights (596 against 592 of 672).
+Such results sit at single decisions. At the BFCL return turn of a held-back tool, BF16 misses 61 of 200 frozen
+turns and our file 36 (rule 1, p = 1.1e-4; rule 2, 77 against 59, p = 0.013); over the category, each model on its
+own history, our file passes 117 against 94. We give a procedure: detect a habit by turn type, replay the deciding
+call, find its cheapest lever and its cost. At effort xhigh, a 141-word rule lifts held-out telecom tasks of
+tau3-bench from 37 to 50 of 56 (one-sided p = 0.0012); at medium effort it costs BFCL multi-turn tasks (151 to 140 of
+200). Two more levers have supporting evidence. Repair inside the weights is open. We did not invent the quantizer,
+the codec or the bit allocation.
 
 ## 1. Introduction
 
@@ -41,22 +39,17 @@ KL divergence [Unsloth; LookAtMyQuant]). Task accuracy is then measured once, at
 
 This paper reports what happened when we gated every bit map and every runtime setting on tasks that users of a
 12 GB build run: recall of an exact fact or a code function 117k-245k tokens back, long chat answers, and a
-multi-step agent benchmark. Version 1.2 added the mechanism of the agent result: a reading of every failed run of
-the second batch, and four tests that followed from it (Section 4.3). Version 1.3 makes that reading a procedure and
-applies it to a second decision of the 27B model and to a second model family (Section 4.10). Version 1.4 adds the
-lever: for each habit, the cheapest change that moves it, and what that change costs. It also closes the loop for
-one habit on held-out tasks: a rule outside the weights, written on one half of a benchmark's tasks, repairs the
-decision on the other half and on a second seed (Section 4.10). A repair inside the weights is still open, and we
-report the negative result of the first designed attempt.
+multi-step agent benchmark. Appendix B gives the history of the versions.
 
-**The central result of this version: decision-point habits, from diagnosis to lever** (Section 4.10). A benchmark
+**Decision-point habits, from diagnosis to lever** (Section 4.10). A benchmark
 total can hide a choice that a model makes at one kind of turn. We give a procedure in two parts. *The diagnosis:*
 detect the turn by a split by turn type, freeze one history, and replay the one call that decides the turn. *The
 lever:* on the frozen call, look for the cheapest change that moves the rate, in this order: the prompt, the serving
 stack, the weights. Then state what the change buys and what it costs, and confirm it on data that the search did
-not use. Outside the weights that last step is done for one habit with a full held-out confirm: the early hand-over
-of a telecom agent, repaired on the task score of a held-out half and a second seed. Two more habits have repairs
-with supporting evidence, which we name as such: stripped thinking at the return turn (on fresh entries, for the
+not use. Outside the weights that last step is done for one habit: the early hand-over of a telecom agent, repaired
+at effort xhigh on the task score of 56 tasks held out from drafting the rule (all 114 telecom tasks had informed the
+first reading of the failures, before the split) and on a second seed. Two more habits have repairs with supporting
+evidence, which we name as such: stripped thinking at the return turn (on fresh entries, for the
 candidate map) and one declared code tool at the first call of Inkling 2 Mini (by reading words written first).
 Inside the weights it is open: a map that is built to remove a habit and is confirmed on held-out
 turns does not exist yet, and the first designed fits did not move the habit.
@@ -87,8 +80,11 @@ habit, with its cost.
   118,000 prompt tokens [E8.4].
 - *The cheapest lever is in the prompt.* On the frozen turn we tested the wording, the sampler and the serving
   options [E7.5-E7.7]. A user line that asks for the last request again makes most misses go away. A template option
-  that strips the thinking of earlier turns removes 40 % to 62 % of the shipped file's misses. On 216 earlier tool
-  turns of conversations of the same kind the option costs nothing; its cost on agent tasks is not measured [E8.8].
+  that strips the thinking of earlier turns removes 40 % to 62 % of the shipped file's misses on the public entries
+  [E7.5]. On fresh entries in live runs the drop for the shipped file is not shown (40 -> 30 of 299, p = 0.13); for
+  KL-tools-3 it is 76 -> 30 of 300 (p = 7.7e-10) [E8.8]. On 216 earlier tool turns of conversations of the same kind
+  the option costs nothing [E8.8]. On AppWorld no cost is shown at two seeds (seed 141: 150 against 140 of 168 tasks,
+  p = 0.041; seed 142: 147 against 150, p = 0.66; pooled p = 0.35); it is not shown free [E14.1].
 - *The weights are the slow lever.* On the public entries, tensor copies between two files with one bit map suggest
   that the fits carry their gap, and that the head and the other tensors do not. The result does not hold under
   every miss rule, and on the development half of a fresh private set the gap between the two files is not shown.
@@ -99,7 +95,7 @@ habit, with its cost.
   function, the grafts miss more often than their base [E7.16, E8.6]. A read with four fit draws for each file then
   put the gap of the candidate map in the replies that say the tool is absent: 7 to 20 of 599 units for the shipped
   family, 41 to 60 for the candidate family. The size clause written first missed by 1.8 and was amended after the
-  read; its test is a sealed half that is not read yet. After the fact, the grafts lower the replies that notice the
+  read; its test is a sealed half, which is not reported in this document. After the fact, the grafts lower the replies that notice the
   tool and ask first, not the absence belief [E8.7]. Then we fitted the weights *for* the habit: two fit objectives
   designed to lower the absence belief, four draws each, read against that family control on a second box. Neither
   moved it out of the spread of the base family: one raised it (a mean of 74.5 against 50.2 of 599 units), and one
@@ -127,15 +123,19 @@ habit, with its cost.
   block, gave the same picture: most dead first replies go (90 to 16 and 31 to 7), and the return arm passes fewer
   tasks in both files (62 against 71 of 115; 38 against 41 of 56; not significant). Giving the hidden call back as
   code removes most dead first turns, but it does not raise task passes [E8.12].
-- *A repair outside the weights, confirmed on held-out tasks (27B, tau3-bench).* In a trial of the telecom tasks of
-  tau3-bench, the failures end with a hand-over to a person: often the agent never asked about the user's situation,
-  or it handed over before any step on the user's side. We split the telecom tasks into a development half and a held-out half before
-  any new row. At reasoning effort xhigh, a 141-word general rule, written from the development transcripts and
-  frozen before its first development row, then ran once on the held-out half: 50 against 37 of 56 tasks pass (exact McNemar p = 0.0012), on
-  a second seed 53 against 35, and airline and retail do not move (137 against 138 of 164). The hand-overs before a
-  step on the user's side go from 7 to 0 [E8.14].
+- *A repair outside the weights, on tasks held out from drafting it (27B, tau3-bench, effort xhigh).* In a trial of
+  the telecom tasks of tau3-bench, the failures end with a hand-over to a person: often the agent never asked about
+  the user's situation, or it handed over before any step on the user's side. That first reading used all 114
+  telecom tasks. Then we split them by task type into a development half and a held-out half, before any new row. At
+  reasoning effort xhigh, a 141-word general rule, written from the development transcripts only and frozen before its
+  first development row, ran once on the 56 held-out tasks of the same types: 50 against 37 pass (exact McNemar,
+  one-sided p = 0.0012, two-sided 0.0023), on a second simulator seed 53 against 35, and airline and retail do not
+  move (137 against 138 of 164). On seed 300, all hand-overs before a step on the user's side go from 10 to 2 (on
+  the failed task-runs, 7 to 0) [E8.14, E10.5]. Each run shares one
+  simulator seed over all its tasks, as AppWorld shares one seed (Section 4.1); the second seed is the check of that
+  [E8.14].
 - *The trade.* The same rule costs tasks where no person can act: on BFCL v3 multi_turn_base 151 against 140 of 200
-  (p = 0.013, at the default medium effort; the gain at medium effort is not measured), and one reply asks the user for a password. So release v1.2.3 ships it as an option that is off by
+  (two-sided p = 0.013, at the default medium effort; the gain at medium effort is not measured), and one reply asks the user for a password. So release v1.2.3 ships it as an option that is off by
   default, with that reason in its notes [E8.15]. The rule moves replies from "give up" to "ask"; whether "ask" is right
   depends on who can act (Section 6, Table H6).
 - *The open step.* Neither build was made to change a habit, and the first fits designed for that did not. A map
@@ -152,6 +152,21 @@ seeds [E6.6]; it did not ship (Section 4.4). On Inkling 2 Mini the build is M2: 
 its K/V setting by cache class, and it scores 596 against 592 of 672 for the official weights [E4.8]. So "repair" in
 the title is the loop (diagnose, locate, repair, gate), not the 27B bit allocation, which is the published one
 (Scope, below). Both builds have about 2.5 bits per coded weight: 2.47 and 2.44 [E4.1, E2.5].
+
+**What reaches full precision, and what the task gate adds.** On the harder AppWorld split (seeds 106 and 107,
+834 task-runs per arm), BF16 scores 614. Four maps that no task gate chose (the uniform map, the HAWQ-style map, the KL-only winner and KL-table B)
+are not separated from it at the seed level: the uniform map 630 (+16, cluster-robust 95 % [-32, +64]), the
+HAWQ-style map 637 (+23, [-24, +70]), the KL-only winner 610 (-4, [-50, +42]) and KL-table B 586 (-28, [-75, +19];
+p = 0.24) [E10.1]. "Level" here is the seed-level test, not agreement of the seeds: on seed 106 the uniform and the
+HAWQ-style maps are above BF16 (sign p 0.049 and 0.0035), and on seed 107 they are below it. The shipped map, which
+we chose on the selection seeds 100 + 101 and not on these seeds (later candidates were held against it here; Scope,
+below), is above BF16 on the same seeds: +56 (+32, +24) in the 12 GB
+setup [E5.2], and +56 in BF16's own setup (seed-level p = 0.014, [+11, +101]) [E5.5]. So, at this resolution, maps of this codec and these fits are level with BF16 or above it. What
+the task gate adds is two things. It catches the lower-KL maps that lose to the shipped file (KL-table B, -84,
+seed-level p = 2.5e-4; the KL-only winner, -60, p = 0.0078), which average KL would have chosen [E5.2]. And it did not
+reject the one repaired map that class-level KL found, KL-tools, which is above BF16 (+66 on these seeds, [+20, +112], p = 0.0052; +140 of
+1,668 over four seeds) [E10.1, E6.6]. The shipped file itself is the published allocation with our fits (Scope,
+below), and it is above BF16 at temperature 1.0 too (+117 of 1,668) [E5.4].
 
 **The other main results.**
 
@@ -171,9 +186,11 @@ the title is the loop (diagnose, locate, repair, gate), not the 27B bit allocati
    p = 0.65) [E6.9, E6.10].
 3. **Average KL does not rank bit maps** (Section 4.4). At the same size and in the same codec, six maps score from
    586 to 680 of 834 task-runs; the KL order and the task order do not agree [E5.2, E5.13].
-4. **A class-level KL table found a repair in context, and the raised band carries it** (Section 4.4). The repaired
-   map scores 70 task-runs above the KL-only winner; its 8 raised projections alone give +53 (seed-level p = 0.021),
-   but the same band costs nothing when it alone goes to 2 bits in the shipped map [E5.2, E5.12, E6.5].
+4. **A class-level KL table found a repair in context** (Section 4.4). The repaired map scores 70 task-runs above
+   the KL-only winner. Its 8 raised projections alone give +53 (seed-level p = 0.021), and the 13 cuts alone give +38
+   (p = 0.097, not separated from 0), so by the line written first the raises carry it, and "both parts help" is not
+   excluded at this power. The same band costs nothing when it alone goes to 2 bits in the shipped map [E5.2, E5.12,
+   E6.5].
 5. **Most of our mechanism hypotheses for the map losses failed, and we report each one** (Sections 4.4, 4.5, 4.7).
 6. **Lines written before the runs held two lower-KL maps out of the release** (Sections 4.4 and 6): KL-tools, on a
    free-generation line, and a later candidate, on a rule for both agent benchmarks [E5.26, E6.14].
@@ -215,11 +232,15 @@ the title is the loop (diagnose, locate, repair, gate), not the 27B bit allocati
   1.0, with controls that put the lead in the weights at that temperature, a temperature-0 control, and the
   mechanism: one habit of the base model whose rate the quantized files change (Sections 4.2, 4.3).
 - Evidence on a dense hybrid model that average KL does not rank bit maps by task quality at 2-3 bits, on agent
-  work and on held-out long-range recall, and a list of the mechanism hypotheses that failed (Section 4.4).
+  work and on held-out long-range recall, and a list of the mechanism hypotheses that failed (Section 4.4). Four
+  maps that no task gate chose (the uniform map, the HAWQ-style map, the KL-only winner and KL-table B) are not separated from BF16 at the seed
+  level, with intervals down to -32 to -75 task-runs; the task gate catches the lower-KL maps that lose to the shipped
+  file and did not reject the one repaired map, found by class-level KL, which scores above BF16 (Section 1, "What
+  reaches full precision").
 - A repair in context: class-level KL pointed at one layer band, the repair was fixed before its results, and the
   repaired map (KL-tools) scores 70 task-runs above the KL-only winner (seed-level p = 0.0017) [E5.2]. A split test
   puts the gain in the raised band [E6.5]. The repaired map is level with the published allocation on agent work at
-  7.9 % lower KL [E5.11], also on four seeds [E6.6]. It failed a free-generation line written before the run, so it
+  8.1 % lower KL [E5.11, E14.4], also on four seeds [E6.6]. It failed a free-generation line written before the run, so it
   did not replace the published allocation; a forced reading under BF16 then showed that the line misread a shared
   departure (Section 6) [E5.26, E5.30, E5.31].
 - A seed-level statistics method for agent benchmarks that send one seed for each run, the finding that made it
@@ -230,7 +251,15 @@ the title is the loop (diagnose, locate, repair, gate), not the 27B bit allocati
   codec and the part from the bit map (Section 4.7).
 
 **Scope.** We did not invent the quantizer (exllamav3), the trellis codec (QTIP / EXL3), or the 27B bit map, which
-is the L0xRE-V2 allocation by YourHighnessLA [L0xRE-V2], shipped unchanged. On the 27B model the method found and
+is the L0xRE-V2 allocation by YourHighnessLA [L0xRE-V2], shipped unchanged. Its lineage, read from the headers of the
+public files [E10.2]: the public Escha W2 base map has the MLP up- and down-projections at 3 bits and every other
+coded projection at 2 bits (272 projections at 2 bits, 128 at 3); L0xRE-V2 is that base map with 81 projection moves
+(18 cuts from 3 to 2 bits, 63 raises from 2 to 3); the shipped map is L0xRE-V2 (227 at 2 bits, 173 at 3). Our
+own step was to keep this allocation unchanged: on the AppWorld selection seeds 100 + 101 the file with this
+allocation and our fits was the best of four candidates (Section 4.6) [E3.8]. The seeds of the comparisons with BF16
+(102-109) were never used to choose the shipped map; later candidates were held against it on seeds 106 + 107
+[E6.14].
+On the 27B model the method found and
 repaired damage in context, but the shipped build keeps the published allocation. On Inkling 2 Mini our rule chose
 the shipped map and the runtime settings; a uniform map at the same bytes is level with it on KL and on agent work
 and has less long-range copy margin (Section 4.7).
@@ -283,8 +312,8 @@ loop layout [E1.23].
 - *Agent.* AppWorld [AppWorld], temperature 1.0. Two splits: test_normal (168 tasks) and the harder test_challenge
   (417 tasks). One *task-run* is one task on one seed. The client sends only the temperature and the seed, so the
   server's sampler defaults apply in every arm: top-k 20, top-p 0.95, min-p 0.05 [E5.6]. Seeds: 100 + 101 chose the
-  Qwen maps ("selection seeds"); 102-105 (test_normal) and 106-109 (test_challenge) were never used for a choice
-  ("fresh"). Seeds 119-124 (test_challenge) belong to the effort tests of Section 4.3; none chose a map. Inkling:
+  Qwen maps ("selection seeds"); 102-105 (test_normal) and 106-109 (test_challenge) were never used to choose
+  the shipped map ("fresh"); later candidates were held against it on 106 + 107 [E6.14]. Seeds 119-124 (test_challenge) belong to the effort tests of Section 4.3; none chose a map. Inkling:
   102-105 and 108-111 (test_normal), 112 + 113 (test_challenge); no Inkling choice used AppWorld.
 - *Return-turn replay.* BFCL v3 multi-turn [BFCL], category miss_func (200 entries), temperature 0.001. The unit is
   the first model call of the turn in which a held-back function comes back, sent again to each file on a recorded
@@ -552,8 +581,8 @@ was planned; its AppWorld data were lost to a fault in the job (its cleanup dele
 reduced), so it has no result [E6.11]. The product release v1.2 of Kintsugi-27B keeps the same weights and offers
 xhigh as an opt-in [E6.15].
 
-**A part of the format that we keep off.** Every coded projection of the format has a bias vector, learned in the
-format author's own end-to-end tune. Our clean rebuild writes it as zero on purpose (the bytes in the older files were
+**A part of the format that we keep off.** Every coded projection of the format has a bias vector; in the older
+files these bytes came from the format author's release. Our clean rebuild writes it as zero on purpose (the bytes in the older files were
 third-party data that our fits did not make), and the engine does not add it. On the refit file that keeps the
 original bytes, a forced read with the bias on moved the end-of-task decision toward the unasked answer, by about 12
 times the refit floor (100 items of our own, not AppWorld) [E6.12]. So the zero bias costs nothing on this habit.
@@ -580,12 +609,12 @@ change.
 *Table 2. AppWorld test_challenge, seeds 106 + 107, 834 task-runs per map, 12 GB setup. KL change on the build half
 p1 against the shipped file. Differences are against the shipped file; "p" is the seed-level (design-effect) p;
 intervals are cluster-robust 95 %. Maps marked \* do not have the size of the others [E5.2, E5.12-E5.14, E5.16,
-E1.8, E1.9, E1.28, E1.29, E6.3]. The uniform row is without the 32 task-runs of one doubled shard of seed 106 (two
+E1.8, E14.4, E1.28, E1.29, E6.3]. The uniform row is without the 32 task-runs of one doubled shard of seed 106 (two
 copies of one job ran into one folder); its totals are as scored.*
 
 | Map | KL change | Seed 106 | Seed 107 | Total | Difference (per seed) | p | 95 % interval |
 |---|---:|---:|---:|---:|---|---:|---|
-| KL-tools | -7.9 % | 333 | 347 | 680 | +10 (-2, +12) | 0.64 | [-32, +52] |
+| KL-tools | -8.1 % | 333 | 347 | 680 | +10 (-2, +12) | 0.64 | [-32, +52] |
 | Band-only map \* | +4.1 % | 341 | 330 | 671 | +1 (+6, -5) | 0.96 | [-39, +41] |
 | Shipped (L0xRE-V2 allocation) | 0 | 335 | 335 | 670 | - | - | - |
 | HAWQ-style baseline | +12.7 % | 334 | 303 | 637 | -33 (-1, -32) | 0.15 | [-78, +12] |
@@ -597,7 +626,9 @@ copies of one job ran into one folder); its totals are as scored.*
 The two lowest scores belong to two of the three maps with the lowest KL. The third map with low KL (KL-tools) has
 the highest score. The map with the *highest* KL of the six (the HAWQ-style baseline, +12.7 %) is not significantly
 below the shipped file. So on this split KL neither finds the damaged maps nor clears the sound ones.
-For reference, BF16 scores 614 on these seeds (Section 4.2). Section 4.3 shows that the order of this table is the
+For reference, BF16 scores 614 on these seeds (Section 4.2). Against BF16 at the seed level, the uniform, HAWQ-style
+and KL-only maps are level (+16, +23, -4), KL-table B has the one lower count and is not significantly below it (-28,
+p = 0.24), and KL-tools is above it (+66, p = 0.0052) [E10.1]. Section 4.3 shows that the order of this table is the
 order of one end-of-task habit; wrong or missing actions are level over all eight arms [E6.4].
 
 **A repair in context, found by class-level KL.** No task probe found this repair. On 2026-11-20, a KL table by
@@ -610,13 +641,20 @@ pay for it (12 attention projections of layers 16-30 and one output projection o
 [E5.11, E5.19]. On the harder split it
 scores 70 task-runs above the KL-only winner (+29 and +41; seed-level p = 0.0017; interval [+26, +114]) [E5.2]. It is
 level with the shipped file on agent work on every split we ran: 680 against 670 on the harder split, 301 against
-302 and 299 against 292 on the standard split [E5.2, E5.11, E5.28]. It has 7.9 % lower KL [E1.9], and it keeps its
+302 and 299 against 292 on the standard split [E5.2, E5.11, E5.28]. It has 8.1 % lower KL [E14.4], and it keeps its
 held-out recall margin (below) [E1.34]. The long-chat flag that versions 1.0.x held against it is two documents,
 not the class: on the 22 chat documents of the untouched half its median KL is lower than the shipped file's, and
 one document carries the whole rise of the mean [E5.11]. On four seeds it is 1,353 against the shipped file's 1,330
 of 1,668 (+23, seed-level p = 0.45): level [E6.6]. It did not replace the shipped map because it failed a
 free-generation line written before the run, on one deep recall item; a later forced reading under BF16 shows that
 the line misread a departure that both files share, not damage in the new map (Section 6) [E5.26, E5.31].
+
+**The trade of KL-tools, as of this version.** The chronology above is why KL-tools did not ship then. The reason now
+is a measured trade. At temperature 0 it scores above the shipped file (352 against 330 of 417; discordant 44 / 22,
+exact p = 0.0092, [+6, +38]; one run, no line) [E6.7]. At temperature 1.0 it is level with the shipped file over four
+seeds (+23 of 1,668, seed-level p = 0.45) [E6.6]. At the BFCL return turn it misses the returned tool at about BF16's
+rate, against the shipped file's lower rate (59 against 28 entries of the category, Section 4.10) [E7.1]. A file that
+wins on one habit and loses on another is not a better file, so the shipped map stays.
 
 **Which part of the repair carries the gain.** The 21 projections have two parts: 8 raises (the band) and 13 cuts that
 pay for them. We built two maps from the model files, each with one part only, and wrote the lines before any run
@@ -677,7 +715,7 @@ as weak evidence. KL changes marked * are on the build subset T, the others on t
 E1.6-E1.9, E1.28, E1.29]. (b) AppWorld test_challenge (seeds 106 + 107): difference to the shipped file against the
 KL change, with cluster-robust 95 % intervals. Filled markers: both seeds have the sign of the difference and the
 seed-level p is below 0.05. The band-only map is 85 MiB smaller than the others; the map with the down band
-restored has no KL value and is not plotted [E5.2, E5.12, E5.13].](figs/fig3-kl-vs-task.png){width=100%}
+restored has no KL value and is not plotted [E5.2, E5.12, E5.13, E14.4].](figs/fig3-kl-vs-task.png){width=100%}
 
 **Lower KL and the other gates.** Table 3 lists every map that we built with lower KL than the shipped allocation,
 and the uniform baseline, with the results of the recall gates. None shipped.
@@ -692,7 +730,7 @@ seeds 104 + 105, each of 336.*
 | KL-table A | KL table | -8.5 % (subset) | 24/24 + 19/20 (fragile item only) | not run | fail as written (weak) | [E1.6] |
 | KL-table B | KL table | -10.6 % (subset); -8.8 % (p1, vs shipped) | needle margin -1.94; held-out (B1): long-range margin loss | not run | fail; lowest score on the harder split | [E1.7, E1.34, E5.2] |
 | KL-only winner | KL table | -7.0 % [-8.3, -5.6] | 24/24 + 20/20 (also at 245k) | 285 vs 302; 296 vs 292 | loses on the harder split | [E1.8, E1.31, E5.2] |
-| KL-tools | KL table, tools-aimed | -7.9 % [-9.1, -6.9] | 24/24 + 20/20 | 301 vs 302; 299 vs 292 | level on agent work; long thinking on one deep item in free generation (an observation, Section 6); not shipped | [E1.9, E3.16, E5.11, E5.26] |
+| KL-tools | KL table, tools-aimed | -7.9 % [-9.1, -6.9] (the gate file V5t); the AppWorld file: -8.1 % [-9.2, -7.0] | 24/24 + 20/20 | 301 vs 302; 299 vs 292 | level on agent work; long thinking on one deep item in free generation (an observation, Section 6); not shipped | [E1.9, E3.16, E5.11, E5.26, E14.4] |
 | Uniform (baseline) | uniform rule: 3 bits on the last 30 layers | -3.8 % [-6.0, -1.6]; p2 -1.2 % [-6.6, +4.4] | 24/24 + 19/20 (fragile item only); more margin on the other 43 | not run (rule) | fail as written (weak); chat +13.6 % | [E1.28, E1.33] |
 
 "Fragile item" in Table 3 means one code-copy item (`_check_tzname`) on which the shipped map's own margin is 0.43
@@ -872,7 +910,7 @@ run. One copy item (`_decimal_lshift_exact`, asked twice at 117k) went from +1.7
 at the third-last answer token [E2.23]; the pass / fail gate had counted every copy at this depth as correct [E2.18].
 
 **A repair that KL rewards and tasks do not show (27B).** The L0xRE-V2 package stores the output head and the
-embedding at 3 bits, a memory trade of its author. Our build has an exact 8-bit head and embedding (an exact 8-bit
+embedding at 3 bits (its file headers). Our build has an exact 8-bit head and embedding (an exact 8-bit
 head came first from the Escha Labs export) and fits them in 12 GB with a two-stage head. On the same body, the
 exact head lowers KL from 0.0889 to 0.0602, which is 32 % [E5.17]. Its task test had its line written first. On the
 harder split, with the two-stage head off in both arms, the shipped file scored 687 and the same file with the 3-bit
@@ -1060,10 +1098,10 @@ made for version 1.1 found that 3 of our golden web documents are word-for-word 
 documents that are in the calibration text of that file, and that 2 agent-trace documents share 6-8 % of their text
 windows with it. Without these 5 documents the numbers are: all rows -3.5 % [-0.0039, +0.0015], prose -24.9 %,
 agent traces +90 % (2 documents left), copy rows +47 %. The reading is the same [E5.25]. A newer file of the same size
-exists: revision 6a953d2d1787 of 2026-11-23 (code at the author's GitHub commit 826e5dde). Its author reports, on his
-own 6-class suite and reference, 62.5 % lower mean KL than his v1 file and 70.1 % lower on tools and on agentic text
-(model card at that revision). These are his numbers; we did not measure them. The author's README (commit 92bb52d) lists eight ideas taken from the Kintsugi repositories, among them per-class KL on chat-templated text and dense expert Hessians. We did not measure
-what these ideas do in his file. The new file is not yet measured on our golden set [E5.24]. No sentence of this paper about LookAtMyQuant applies to the new file.
+exists: revision 6a953d2d1787 of 2026-11-23 (code at the author's GitHub commit 826e5dde). Its author reports, on their
+own 6-class suite and reference, 62.5 % lower mean KL than their v1 file and 70.1 % lower on tools and on agentic text
+(model card at that revision). These are the author's numbers; we did not measure them. The author's README (commit 92bb52d) lists eight ideas taken from the Kintsugi repositories, among them per-class KL on chat-templated text and dense expert Hessians. We did not measure
+what these ideas do in that file. The new file is not yet measured on our golden set [E5.24]. No sentence of this paper about LookAtMyQuant applies to the new file.
 
 *Table 8. The two builds side by side.*
 
@@ -1107,6 +1145,68 @@ damage found.
 **A second case, in the 27B launcher.** An independent test found a fault of the same kind in the serving stack
 of the 27B build: with the drafter on and more than one request on a server, some answers are corrupted, and the
 weights are not the cause. We found the cause in the engine and fixed it in release v1.2.2 (Section 4.11).
+
+### 4.8b The method applied for a lab that asked (Inkling 2 Mini, patch 0050)
+
+An outside lab, Mia's AI Lab, serves Inkling 2 Mini with an open recipe (the TensorFold engine on one DGX Spark), and
+asked us for a fix of the first-call habit of Section 4.7. It is the first time that we applied the method for an
+outside party: probe, locate, repair, measure.
+
+*Probe.* We ran their reply parser (recipe v3) on 1,185 raw first replies that we had captured with the special
+tokens. In the replies that hold a tool-call block, the content had a code block in only 19 of 171 and 6 of 59
+[E14.2]. On one rented GB10 with the recipe's defaults and the official checkpoint, 385 of 834 first agent replies
+(46.2 %) had no code block (417 AppWorld test_challenge tasks x 2 seeds) [E14.2].
+
+*Locate.* The model does the work, and the server makes it unusable. The model writes its first action as a
+tool-call block on a request that declares no tools. Their parser keeps the text, but it glues the code to the
+sentence with no space and no fence, so a client that runs fenced blocks finds no code [E14.2]. In 57 request pairs,
+the server reported the same tokens in both builds; 36 were byte-identical, and the other 21 changed from no code to
+code with equal reasoning. The fault is in the reading, not in the tokens [E14.2].
+
+*Repair.* Patch 0050 changes no token. On a request that declares no tools, it reads a tool-call block as a fenced
+python or bash block, or shows a call with no code as text under a note line. It is on by default, and one setting
+turns it off. Requests with tools read byte for byte as before; their identity test passes, with the same reply and
+token SHAs in both builds [E14.2].
+
+*Measured* (same box and requests) [E14.2]:
+
+| | recipe v3 | v3 + 0050 |
+|---|---|---|
+| first replies with no code block | 385 / 834 (46.2 %) | 18 / 834 (2.2 %) |
+| replies with code that ran with no error | 445 / 449 | 802 / 816 (98.3 %) |
+
+Of the 378 tasks that changed from no code to code, the code ran in 370 (97.9 %). The box cost about 1.33 USD.
+
+*Our own bundle.* We ported the same reading to our engine and shipped it in Kintsugi for Inkling 2 Mini v1.0.2. On
+the rig (our released file, 417 first calls): no-code first replies 64 -> 11; 50 of the 53 rescued replies ran; the
+other replies did not change (reasoning equal in 417 of 417, content identical or only extended); KL and top-1 equal
+to the last digit [E14.3].
+
+*Limits.* The patch fixes the output, not the habit: the model still picks the tool-call channel. We do not claim a
+task gain. A small check of 40 full tasks gave 27 passes before and 29 after (sign test p = 0.69, no claim), while
+dead turns fell from 14 to 1 and the runs used 11 % more completion tokens [E14.2]. This agrees with Section 4.10:
+the habit has no measured task cost in this client [E7.13]. One rented box, one recipe version, first replies only
+for the main count.
+
+*Independent report.* Mia's AI Lab put the patch into its recipe v3.5 and published its own results, patch off -> on,
+on one DGX Spark (GB10) at temperature 0.85 (Mia's AI Lab, post on X, 2026-11-30,
+https://x.com/MiaAI_lab/status/2127398503361974383) [E11.1]: long-session checkpoints passed 3 -> 130 of 384; replies
+with no runnable code 84 % -> 16 %; short agent tasks 76 % -> 95 % (variant A) and 91 % -> 99 % (variant B); no
+regressions found in chat, in requests with tools, in streaming or in speed. These are the lab's numbers, not ours,
+from its own task world and prompts; they are not a standard-benchmark result, and we did not recount them. The lab
+states the same limit as we do: the patch fixes the output, not the habit, and with it about one third of the
+long-session checkpoints pass.
+
+*Why it counts.* KL cannot see this repair, because no token changes. The aggregate score does not show it. A score
+of the three moves (act, ask, give up) does not show it either, because the model acts before and after. But a user
+sees it: before the patch, about every second first reply gave no code that a client could run; after it, about one
+in fifty. A fix of occasional bad behaviour is a result in its own right, and we report it as a behaviour change,
+not as a benchmark gain.
+
+*Credits.* Mia's AI Lab (the recipe, the ask, and the independent report); TensorFold (Ash Hart and contributors);
+Jürgen Schmied (the Inkling 2 Mini CUDA engine, TensorFold PR #4441); ajensenwaud (the Inkling 2 reply and tool
+parser, TensorFold PR #4124, recipe patch 0004); the vLLM team (the Inkling parser table). No person or company named
+here endorses this work.
 
 ### 4.9 Readings across compressions of one base
 
@@ -1185,8 +1285,10 @@ set back to the shipped widths; it passed our long-copy gates). Its totals are l
 against 505 of 800 on BFCL (scenario p = 0.34), and 1,354 against 1,335 of 1,668 on AppWorld test_challenge (four
 fresh seeds, seed-level p = 0.53) [E7.1]. A split of the BFCL entries by turn type showed one cell. At the return turn
 KL-tools-3 gave no tool call in 48 of 198 entries, and the shipped file in 28 of 199 (paired 29 / 9, exact sign
-p = 0.0017). This cell is 1 of about 10 turn classes, and we found it after the run [E7.1]. A repeat of that turn on
-our workstation gave 57 of 198 against 32 of 200 (paired 35 / 10, p = 2.5e-4) [E7.2].
+p = 0.0017). This cell is 1 of about 10 turn classes, and we found it after the run [E7.1]. Our workstation then ran
+the benchmark loop again for each file (each file on its own history): live at the return turn, KL-tools-3 gave no
+call in 57 of 198 and the shipped file in 32 of 200 (paired on the 198 shared entries 35 / 10, exact two-sided sign
+p = 2.5e-4; these are live counts, not replay counts) [E7.2].
 
 **Freeze and replay.** The benchmark records could not be replayed. The harness keeps the calls, but 63 % of the
 tool-call replies also hold a short text before the call, and the record does not keep it [E7.2]. So we ran each of
@@ -1199,9 +1301,10 @@ about 9 hours of model time.
 
 Checks of the instrument [E7.2]: every replay prompt has the token count of the live call (200 of 200 and 198 of
 198). Two repeats of one cell, one with the same seeds and one with other seeds, gave the same outcome on 200 of 200
-units. At this temperature the replay is deterministic. The replay of a file on its own history equals its live call
-on 95.0 % (shipped) and 89.4 % (KL-tools-3) of the units; the live calls ran on the workstation and the replays on a
-rented box with the same card type.
+units. At this temperature the replay is deterministic. The replay of a file on its own history agrees with its live call on
+call / no call (not on the reply itself) in 190 of 200 units (95.0 %, shipped) and 177 of 198 (89.4 %, KL-tools-3):
+live no call 32 and 57, replay no call 40 and 58. The live calls ran on the workstation and the replays on a rented
+box with the same card type.
 
 **Two miss rules.** Rule 1: the reply has no tool call. This is the rule of the study's plan, and every line was
 written for it. Rule 2: no call names the returned function. We added rule 2 after the first results, so it is
@@ -1333,8 +1436,8 @@ the files that we ran in one setup (61 of 200, against 36 for the shipped file) 
 way. (1) More bits move the count toward the parent. The shipped file with the 40 common raises, each from 2 to 3
 bits, misses 18 turns more than the shipped file over both histories (26 / 11 by entry, p = 0.020; rule 2: +16,
 p = 0.059), while the 33 cuts do not move it (+2) [E7.8]. (2) The two candidate maps with a measured KL below the
-shipped file's (KL-tools, -7.9 %; KL-tools-2, -2.4 %) miss this turn in the benchmark runs in 59 of 200 and 52 of 195
-entries, against 28 of 199 for the shipped file and 54 of 200 for BF16 in its own setup [E1.9, E6.14, E7.1]. (3)
+shipped file's (KL-tools, -8.1 %; KL-tools-2, -2.4 %) miss this turn in the benchmark runs in 59 of 200 and 52 of 195
+entries, against 28 of 199 for the shipped file and 54 of 200 for BF16 in its own setup [E14.4, E6.14, E7.1]. (3)
 KL-tools-3 is not separated from BF16 in one setup (53 against 61, p = 0.26) [E7.4]. Version 1.3 drew a general
 sentence from these three results: at this turn a file that is closer to the parent, in bits or in KL, has more of
 the parent's habit. **Version 1.4 withdraws that sentence.** Each of the three results compares maps with one fit
@@ -1345,7 +1448,7 @@ the range of one fit beside it: up to 8 and 11 misses of 230 units for the shipp
 misses of 510 units inside the two families. *Post hoc,* one lead stays open. On the absence-belief count over all
 user lines, with the classifier that passed its check, the two families do not overlap: 7 to 20 replies of 599 units
 for the shipped family, and 41 to 60 for the KL-tools-3 family (by entry 78 / 11). That passes only the size clause
-that was amended after the read, and the sealed half of that set, which is not read, is its test. So the sentence
+that was amended after the read, and its test, the sealed half of that set, is not reported in this document. So the sentence
 is withdrawn as a result and kept as an open lead, with nothing in between. Two more facts stay. The raise arm is "partial" by the plan's rule. And
 the first-call decision of Inkling 2 Mini goes the other way: there the file with the lower KL is the one that
 departs from its parent (below).
@@ -1541,8 +1644,8 @@ the shipped file. And it is not confirmed by the rules written first.
 
 **Families of fits: four draws for each file.** The weak control leads to the next step: read a file as a *family*
 of fit draws. We made a second private set in the same way. It has a development half of 300 entries (135 with the
-benchmark's line, 120 with the second vague wording, 45 with the function named) and a sealed half that no model
-has read. On the development half two families ran on both histories, 599 units (one entry has no request on one
+benchmark's line, 120 with the second vague wording, 45 with the function named) and a sealed half, which is not
+reported in this document. On the development half two families ran on both histories, 599 units (one entry has no request on one
 history; the earlier text of this version said 600, and a blind recount found the error): the shipped file with its three
 twins, and KL-tools-3 with three twins of its own (the same group of 208 projections at its own widths, with the
 same seed offsets) [E8.7].
@@ -1572,7 +1675,7 @@ same seed offsets) [E8.7].
   is "not separated". **The size clause was then amended, after this read:** the nearest members of the two families
   must be apart by the larger range or more (here 41 and 20: 21 apart, against 19). Under the amended clause the
   pair is the family control. That is a pass after the fact, and we do not count it as a test. The sealed half of
-  this set is the test of the amended rule. It has not been read. (The blind recount of this version gives both
+  this set is the test of the amended rule; it is not reported in this document. (The blind recount of this version gives both
   readings: "not separated" by the clause as first written, "above" by the amended clause [E8.19].) The same pair
   read again on a second box, one day later, gives the same counts and the same two readings [E8.16].
 - *The replies that ask first do not differ.* They are 78, 85, 80 and 89 for the shipped family, and 71, 103, 84
@@ -1641,7 +1744,11 @@ has p >= 0.05 and the option loses 2 % of the turns or fewer.
 The limits are those of the plan. These entries have one or two short earlier turns, each a task for one tool. The
 test cannot show the cost on multi-step agent tasks with long state (AppWorld), in long sessions, on the quality of
 free text, at long context, or on the 12 GB path that keeps a part of the window in system RAM. So the cost of this
-lever reads: free on the earlier tool turns of the same conversations; not measured on agent tasks.
+lever reads: free on the earlier tool turns of the same conversations. A later paired test on AppWorld (the shipped
+file, all 168 tasks of the standard split, two seeds) shows no cost at two seeds (seed 141: 150 against 140 of
+168, p = 0.041; seed 142: 147 against 150, p = 0.66; pooled p = 0.35); it is not shown free, because seed 142 misses
+the "free" line written first by one task. Without its earlier thinking the model generates 20 % to 27 % more tokens
+[E14.1].
 
 **Depth: the return turn at long context.** Every replay above is at short context (Section 6). A depth test asks
 if the habit holds when the tool list is far from the turn. The plan and its lines were committed before any row
@@ -1747,7 +1854,8 @@ before their first row. It reads L1 and L2 again on the fresh pair of seeds, and
 unit [E8.1].
 
 - **L1 and L2 on the fresh pair.** The public 2-bit file: 352 of 834 (42.2 %). M2: 85 of 834 (10.2 %), ratio 0.24; by
-  task 228 / 20 (p = 7.0e-46). Both pass. On all four seeds: 702 of 1,668 (42.1 %) and 180 of 1,668 (10.8 %); by task
+  task 228 / 20 (p = 7.0e-46). Both pass. On all four seeds, by the line rules: 702 of 1,668 (42.1 %; here a cut reply counts as code;
+  by content 772, 46.3 %, as in the table below) and 180 of 1,668 (10.8 %; a cut reply counts as no code); by task
   306 / 17; by scenario 128 / 2 of 139 (the same rule for cut replies).
 - **S, the seed as the unit:** M2 is below the public 2-bit file on each of the four seeds, and a paired t-test over
   the seeds has p < 0.05. Result: the differences are 27.3, 33.8, 27.8 and 36.2 points (t = 14.2; p = 7.6e-4). Pass.
@@ -2016,16 +2124,18 @@ public 2-bit file ran in its own build; in the confirm it ran in our engine and 
 weights in one setup. (6) Over the four seeds, the cap of 1,024 tokens cut 9, 70 and 11 replies (M2, public file,
 official weights); the lines count them against the claim.
 
-**A fourth habit, repaired outside the weights and confirmed on held-out tasks: the early hand-over (27B,
-tau3-bench).** The one trial of tau3-bench (Section 6) showed a pattern in the telecom tasks: the agent often hands the
+**A fourth habit, repaired outside the weights on tasks held out from drafting the rule: the early hand-over (27B,
+tau3-bench, effort xhigh).** The one trial of tau3-bench (Section 6) showed a pattern in the telecom tasks: the agent often hands the
 user to a person, after it never asked about the user's situation (for example that the user is abroad), or before it
-guides the user through any step on the phone [E8.11]. Those reads were post hoc. A fix study then ran with its plan,
+guides the user through any step on the phone [E8.11]. Those reads were post hoc, and they used all 114 telecom tasks:
+every held-out task below informed the discovery of the failure classes, but none informed the text of the rule. A
+fix study then ran with its plan,
 its split and its lines committed first [E8.14]. Every arm ran the release launcher v1.2.2 at reasoning effort xhigh (the arms with the rule: a test build of it that
 only adds the note), on one
 rented box of four 24 GB cards, on one day, with the benchmark's default user simulator, judge and agent scaffold.
 
 - *The split, fixed before any new row.* A seed committed first split the 114 telecom tasks by task type into a
-  development half (DEV, 58) and a held-out half (56). The rule was to be written on DEV only; at most four looks at DEV
+  development half (DEV, 58) and a held-out half (56), stratified, so the held-out tasks are of the same types. The rule was to be written on DEV only; at most four looks at DEV
   were allowed, and two were used.
 - *The diagnosis on DEV.* At effort xhigh, 39 of the 58 DEV tasks pass. Each of the 19 failures ends in a hand-over. By
   two counting rules (keywords for the counts only, never in the rule), 15 are "the user is abroad and the agent never
@@ -2045,13 +2155,17 @@ rented box of four 24 GB cards, on one day, with the benchmark's default user si
 - *Development.* With the rule, DEV passes 54 of 58 (16 tasks up, 1 down against 39); the written line (2 or more
   above) is met, so the rule became the lever. This is a development number: DEV was used to write the rule.
 - *The confirm on the held-out half (lines H1 and H2 written first; one read).* H1, the rule helps telecom: 50 against
-  37 of 56 held-out tasks (15 up, 2 down; exact one-sided McNemar p = 0.0012). Holds. H2, it does not hurt elsewhere
-  (a margin of 5 tasks): airline and retail 137 against 138 of 164 (11 up, 12 down; p = 1.0). Holds. A second seed of
-  the simulator on the held-out half: 53 against 35 (18 up, 0 down; p = 3.8e-6). Over the two seeds 103 against 72 of
-  112 task-runs; by task 26 tasks up and none down (sign test p = 1.5e-8).
+  37 of 56 held-out tasks (15 up, 2 down; exact McNemar, one-sided p = 0.0012, two-sided 0.0023). Holds. H2, it does
+  not hurt elsewhere (a margin of 5 tasks): airline and retail 137 against 138 of 164 (11 up, 12 down; two-sided
+  p = 1.0). Holds. A second seed of the simulator on the held-out half: 53 against 35 (18 up, 0 down; one-sided
+  p = 3.8e-6). Over the two seeds 103 against 72 of 112 task-runs; by task 26 tasks up and none down (one-sided sign
+  test p = 1.5e-8). Each run of tau3-bench shares one simulator seed over all its tasks, as an AppWorld run shares one
+  seed over all its task-runs (Section 4.1), so the tasks of one run are not independent draws. Both arms of a pair
+  ran on the same seed, and the second seed repeats the result on a fresh one: in practice that covers the shared
+  seed, although two seeds give no seed-level test.
 - *The mechanism, counted on the held-out half after the freeze (seed one).* Without the rule 19 tasks fail: class A
   12, class B 7. With it 6 fail: class A 3, class B 0. So the rule removes the class it was written for and most of
-  the other one, on tasks that it was not written on.
+  the other one, on held-out tasks of the same types, which the rule was not written on.
 - *The cost, measured.* With a person who can act, the cost is time: about 1.3 times the wall time per held-out
   telecom task (129 against 100 seconds). With nobody who can act, the cost is tasks (the release guards, on another
   box, rules off against on at the default effort [E8.15]): BFCL v3 multi_turn_base 151 against 140 of 200 (3 up, 14
@@ -2079,8 +2193,25 @@ rented box of four 24 GB cards, on one day, with the benchmark's default user si
   domain: airline 43 against 39 (+0.080 [-0.045, +0.207]), retail 95 against 93 (+0.018 [-0.071, +0.106]), telecom 76
   against 84 (-0.070 [-0.153, +0.013]). Every interval covers 0, so the verdict is "level with BF16" in each domain and
   in total, in this setup. The setup differences can only favour BF16; the pair also crosses card types (RTX 4090
-  against H100) and the time of day, a noise of unknown sign. One trial and one seed. BF16 with the rule is not
-  measured.
+  against H100) and the time of day, a noise of unknown sign. One trial and one seed. Telecom has more rows: on the 56
+  held-out telecom tasks, two seeds with no rule give our file 72 and BF16 86 of 112 (8 against 22, exact two-sided McNemar
+  p = 0.016; by task over the two seeds, lower on 16 tasks, higher on 2) [E14.5]. So telecom without the rule is a lead that our file is BELOW BF16, not
+  level; the rule brings both to 103 and 104. BF16's own repeat of one seed changed 16 of 56 outcomes, and the pair
+  crosses cards: we give no size.
+- *The rule on the parent: origin, amplification, repair (11-29).* BF16 then ran the same 56 held-out tasks on both
+  seeds with the rule off and on, matched to the Kintsugi arms by task and seed, with the words of the reading
+  committed before any row [E10.4]. BF16's own gain is significant: 86 to 104 of 112 (on only 21, off only 3;
+  one-sided p = 0.00014). The gain of our file is larger: 72 to 103 (33 / 2; one-sided p = 1.8e-8). The interaction (our
+  gain minus BF16's, per task and seed) is +0.116, 95 % cluster bootstrap over tasks [+0.045, +0.188] (permutation
+  p = 0.0064). By the words written first the verdict is "not separated" (the habit is not separated from the parent's,
+  because BF16's own gain is significant): the rule helps both, and its gain is larger on our file. A description, not a line: over all 112 task-runs, hand-overs before any step on the user's side are 9
+  for BF16 and 27 for our file with the rule off (about three times as common in our runs), and 8 and 5 with the rule;
+  counted on the failed task-runs only, they are 4 and 20, and 3 and 0. So the habit is the parent's, it is about three
+  times as common in our runs (descriptive), and the rule removes most of it in our file. It is not a habit of
+  quantization alone. We do not compare the two end scores as a pair: they come from two setups, and the gap between
+  them (one task) is under the run-to-run noise of one arm. The limits: the two arms of the pair crossed card types (RTX 4090 against H100) and days; the run-to-run noise
+  is large (BF16 with the rule off on seed 300 scored 39 on 11-28 and 43 on 11-29; 16 of 56 tasks changed outcome); and
+  the rule was written from our file's development transcripts, which may favour our file.
 
 The limits: one benchmark, one scaffold, one user simulator, one box and one day; the comparison of the confirm is one
 setup (both arms on the same box and seed); the arms of the BF16 pair cross card types. The rule was found and tested on
@@ -2104,10 +2235,10 @@ E8.2-E8.10, E8.12, E8.14-E8.16].*
 
 | Habit | Where it shows | Cheapest lever on record | What the lever buys | What it costs | Ref. |
 |-----------|---------------|-----------------|------------------------|----------------------|--------|
-| Returned tool not called (27B) | BFCL return turn: the model says that the tool is absent. The shipped file's rate holds to about 118,000 tokens | Prompt: (i) strip the thinking of earlier turns (a template option); (ii) a user line that asks for the last request again | (i) Shipped file: 62 % fewer misses under rule 1, 40 % fewer under rule 2 (27 against 71; 72 against 120). (ii) 5 misses against 71 under rule 1 | (i) Per model: free on earlier tool turns for this model (216 turns); not measured on agent tasks. For Inkling 2 Mini, users report worse results without the earlier thinking (not measured by us); test it per model before use. (ii) The wording is the client's choice | [E7.5, E7.6, E8.4, E8.8] |
+| Returned tool not called (27B) | BFCL return turn: the model says that the tool is absent. The shipped file's rate holds to about 118,000 tokens | Prompt: (i) strip the thinking of earlier turns (a template option); (ii) a user line that asks for the last request again | (i) Shipped file: 62 % fewer misses under rule 1, 40 % fewer under rule 2 (27 against 71; 72 against 120). (ii) 5 misses against 71 under rule 1 | (i) Per model: free on earlier tool turns for this model (216 turns); on AppWorld no cost is shown at two seeds (pooled p = 0.35), not shown free. For Inkling 2 Mini, users report worse results without the earlier thinking (not measured by us); test it per model before use. (ii) The wording is the client's choice | [E7.5, E7.6, E8.4, E8.8, E14.1] |
 | Unasked answer (27B) | Last call of an AppWorld action task, temperature 1.0 | Serving: reasoning effort xhigh | 70 targeted tasks: 3 unasked answers against 13 at medium (p = 0.013) | 1.7 times the minutes per task; 4 runs end at a full window (medium: 1), 3 give up (medium: 0); "pass or unasked only" level (56, 56) | [E6.9] |
 | First action sent as a tool call that the server drops (Inkling 2 Mini) | First call of an AppWorld task: the client receives one sentence and no code | (i) Client: declare one code tool AND execute the tool calls. (ii) Serving: the dropped block given back as code (a test proxy; in no release) | (i) Dead first replies of 417: 261 to 0 (official weights), 64 to 0 (M2), 192 to 0 (public 2-bit file); the code runs in 417 of 417, 342 of 349 and 327 of 348. (ii) No code: 42.7 % to 1.7 %, 14.9 % to 0.7 %; the returned code runs with no exception (81 %, 92 %) and shows output in 13 % and 61 % of the blocks; 40 full tasks: dead turns 72 to 4 | (i) A client change; with fenced blocks only, 0 of 417 from the official weights; full-task pass rate not measured; BFCL with tools: M2's calls pass 889 of 1,000, as the official weights' do. (ii) A server change; pass rate: not shown; fewer passes in two tests (not significant) | [E8.2, E8.3, E8.9, E8.10, E8.12] |
-| Early hand-over (27B) | tau3-bench telecom: a hand-over to a person before a user-side step | Prompt: a 141-word general rule for requests with tools (v1.2.3, off by default) | Effort xhigh (at medium not measured): held-out half 37 to 50 of 56 (p = 0.0012); second seed 35 to 53 | With nobody who can act (medium effort): BFCL multi_turn_base 151 to 140 of 200; 1.3 times the time per task | [E8.14, E8.15] |
+| Early hand-over (27B) | tau3-bench telecom: a hand-over to a person before a user-side step | Prompt: a 141-word general rule for requests with tools (v1.2.3, off by default) | Effort xhigh (at medium not measured): held-out half 37 to 50 of 56 (one-sided p = 0.0012); second seed 35 to 53 | With nobody who can act (medium effort): BFCL multi_turn_base 151 to 140 of 200; 1.3 times the time per task | [E8.14, E8.15] |
 | Returned tool not called (27B): the weights | The same turn | Weights (slow): our fits of the attention and linear-attention kinds, grafted into the second-fit file | Fewer misses than its base, of 230 units, rule 1: 16 to 23 (development half, four draws), 24 (first sealed half), 21 to 27 (second sealed part); post hoc, in the replies that ask first. Fits designed against the habit: no change out of the spread | Not confirmed: the control failed on both sealed reads; no lead over the shipped file beyond the twin noise (8, 11); more misses when the user names the function. About 17 GPU minutes per fit | [E7.15, E7.16, E8.5-E8.7, E8.16] |
 
 Three things follow from the card. First, each of the four habits has a lever outside the weights, and the frozen
@@ -2144,15 +2275,15 @@ the gap between the two files is not shown, and one of its four leads shows agai
 fit at 8 to 11 misses of 230 units. A graft that we chose on the development half is not confirmed: the control
 failed on both sealed reads. With four fit draws for each file, the gap of the candidate map shows in the replies
 that say the tool is absent; the size clause written first missed by 1.8, it was amended after the read, and its
-test is a sealed half that is not read yet. Fits designed against that belief, read against that family control, did
+test, a sealed half, is not reported in this document. Fits designed against that belief, read against that family control, did
 not move it: one raised it, and one moved its replies to questions, so the route of the fit objective closes at the
 dose that we tried. What version 1.4 adds to the diagnosis is the lever (Table H5): for each habit, a change in the
 prompt or in the serving stack that moves it, with its cost stated or marked as open. Three habits move at the
-decision point outside the weights. One repair has a full held-out confirm; two have supporting evidence, and we name
-them so: the returned tool on 300 fresh entries of the
+decision point outside the weights. One repair is confirmed on tasks held out from drafting it; two have supporting
+evidence, and we name them so: the returned tool on 300 fresh entries of the
 private set, live, for the candidate map (76 to 30 misses; a report, and for the shipped file a cut is not shown there,
 40 to 30) [E8.8]; the dropped first action on 417 tasks, by reading words written first (dead first replies to 0 for
-all three files) [E8.9]; and, with the full held-out confirm, the early hand-over on the task score of a held-out half
+all three files) [E8.9]; and, confirmed on held-out tasks of the same types at effort xhigh, the early hand-over on the task score of a held-out half
 and a second seed, by lines written first, with its trade measured where nobody can act [E8.14, E8.15]. **So the claim of this version is this: repair at the decision point is shown outside
 the weights; repair inside the weights is open, and the first designed attempt is a negative result.**
 
@@ -2289,7 +2420,8 @@ byte split costs far more [E2.10].
   two histories and on both together, not on each ("mixed"). Rule 2 was added after the first results and is
   exploratory. The counts of what the misses say are counts of fixed phrases; a second phrase list moves them by up
   to 6 [E7.3]. The levers (wording, stripped thinking, effort, sampler) were measured at this turn only; none is a
-  product change, and what stripped thinking costs elsewhere is not measured.
+  product change. What stripped thinking costs elsewhere: on AppWorld no cost is shown at two seeds (seed 141: 150
+  against 140 of 168, p = 0.041; seed 142: 147 against 150, p = 0.66; pooled p = 0.35); it is not shown free [E14.1].
 - **The parent check is narrow.** BF16 misses the returned tool more often than the shipped file on one history, on
   one card, in one setup, at temperature 0.001 [E7.4]. The benchmark's own BF16 arm ran in another setup (engine
   build, K/V type, card); we then ran the shipped file in that exact setup, and on the 800 entries it is "above BF16
@@ -2297,8 +2429,9 @@ byte split costs far more [E2.10].
   [E8.17]. That is one draw per entry, one setup and one temperature (0.001, the benchmark's default); the BF16 arm was
   not run again. The second history has no complete BF16 cell. The AppWorld lead over BF16 is at temperature
   1.0; at temperature 0 it is not shown (Section 4.2). On tau3-bench our file at effort xhigh with no rule is
-  level with BF16 on all 278 tasks (214 against 216; -0.007 [-0.062, +0.048]) and in each domain, with setup
-  differences that favour BF16 [E8.20]. We make no statement about BF16 without the benchmark, the setup and
+  level with BF16 on all 278 tasks (214 against 216; -0.007 [-0.062, +0.048]), with setup differences that favour
+  BF16 [E8.20]; on held-out telecom tasks with no rule, two more seeds put it below BF16 (72 against 86 of 112,
+  8 against 22, exact two-sided McNemar p = 0.016; cross-card) [E14.5]. We make no statement about BF16 without the benchmark, the setup and
   the temperature.
 - **The locate step is suggestive only, and a private set gives a mixed answer.** On the development half of a
   fresh private set of our own, the control gap of the candidate map shows, and the gap between the two same-map
@@ -2324,7 +2457,7 @@ byte split costs far more [E2.10].
   development set, two written size clauses failed the gap of the candidate map: "inside the twin spread" on the
   rule-1 and rule-2 counts, and "not separated" by 1.8 on the absence-belief count, where the families do not
   overlap (by entry 78 / 11). The second clause was amended after the read. So this family control is a pass after
-  the fact until the sealed half of that set is read. The absence-belief count comes from a text classifier that two
+  the fact; its test, the sealed half of that set, is not reported in this document. The absence-belief count comes from a text classifier that two
   LLM readers checked; no person read the samples. The reading that the grafts move replies from "asks first" to
   "acts" is post hoc [E8.7]. Every comparison of two maps in Tables H1 and H2 has one fit for each map.
 - **What the first-call decision is.** The confirm counts what the client receives. A read by token ids shows that
@@ -2429,6 +2562,13 @@ byte split costs far more [E2.10].
   its own split and lines [E8.14]. Its runs are single trials too: at effort xhigh with no rule, 214 of 278; with the
   rule on the v1.2.3 package as staged (sha256 equal to the published asset) and a new seed, 245 of 278, labelled as a run whose rule was written on 58 of
   the 114 telecom tasks. None of them is a leaderboard result.
+- **The tool rule on the parent (v1.5).** The rule helps BF16 too (86 to 104 of 112 held-out telecom task-runs), and it
+  helps our file more (72 to 103; interaction +0.116 [+0.045, +0.188]); by the words written first this is "not
+  separated", not a habit of quantization alone. The amplification reading (all hand-overs before a user-side step,
+  9 of 112 for BF16 against 27 for our file, about three times as common in our runs; on the failed task-runs 4 against
+  20) is a description, not a line. The pair crosses card types and days, the
+  run-to-run noise is large (16 of 56 tasks changed outcome between two BF16 runs with the rule off), and the rule was
+  written from our file's development transcripts [E10.4].
 - **Act, ask or give up: the levers trade between three moves (v1.4 addition).** At a tool decision the model has
   three moves. It can act (call the tool or do the step), ask (give the step or a question to the person), or give
   up (say that the tool is absent or that the task cannot be done, or hand the conversation to a person). Each
@@ -2438,7 +2578,7 @@ byte split costs far more [E2.10].
   about the user's situation before a hand-over). It moved give-ups to asks. With a simulated user who can do the
   steps, that was a gain: on the 56 held-out telecom tasks of tau3-bench (the rule was written on the other 58),
   the 27B release v1.2.2 passed 50 tasks with the rule against 37 without it, at effort xhigh, on one box and one
-  seed (exact one-sided McNemar p = 0.0012), and airline and retail did not move (137 against 138 of 164). With no user, the same rule was a cost:
+  seed (exact one-sided McNemar p = 0.0012; two-sided 0.0023), and airline and retail did not move (137 against 138 of 164). With no user, the same rule was a cost:
   BFCL v3 multi_turn_base fell from 151 to 140 of 200 (exact sign p = 0.013), and one reply asked the user for a
   username and a password. So release v1.2.3 makes the rule an option that is off by default. Two weights levers
   for the return turn trade too: a fit designed against the absence belief moved replies from "the tool is absent"
@@ -2512,7 +2652,7 @@ are in Table 3 and Section 5. The first ten rows are new in version 1.4 (the fir
 | Dose arm E3-R (release the absence-belief directions; four draws): the family is below the KL-tools-3 family on the absence belief, by the amended clause | 60, 13, 30, 6 against 55, 45, 41, 60: the families overlap; a mean drop of 23.0 (64 / 36, p 0.0066); the replies that ask first rise by 24.8; no call -0.5 | "inside the spread"; with E3-U, no arm steers, so by the design's line the route of the fit objective closes at this dose | [E8.16] |
 | Sign check E3-P0 (toward the parent's states; one draw): "UP", its absence belief at 33 or more | 24 | not UP; one draw, never a family line | [E8.16] |
 | Families of four fit draws: the gap of KL-tools-3 over the shipped file is "outside the twin spread" (no overlap, a mean gap of twice the larger family range, p < 0.01) under both miss rules; if "inside" under either rule, the general sentence about the parent leaves the paper | no overlap; mean gap +38.2 against family ranges of 40 (rule 1) and 44 (rule 2); by entry 98 / 36 and 95 / 36 | "inside the twin spread" by the written clause; the sentence is withdrawn; one-fit comparisons name the range of one fit | [E8.7] |
-| Family control on the absence-belief count: the KL-tools-3 family is above the shipped family (every member above, a mean gap of twice the larger range, p < 0.01) | every member above (41 to 60 against 7 to 20); mean gap +36.2 against 38; by entry 78 / 11, p 1.4e-13 | "not separated" by 1.8; the size clause was amended AFTER the read (nearest members apart by the larger range); the sealed half of that set tests the amended rule; it is not read | [E8.7] |
+| Family control on the absence-belief count: the KL-tools-3 family is above the shipped family (every member above, a mean gap of twice the larger range, p < 0.01) | every member above (41 to 60 against 7 to 20); mean gap +36.2 against 38; by entry 78 / 11, p 1.4e-13 | "not separated" by 1.8; the size clause was amended AFTER the read (nearest members apart by the larger range); the sealed half of that set tests the amended rule; it is not reported in this document | [E8.7] |
 | Classifier check: the precision of the class "says the tool is absent" is 0.9 or more against two blind readers | first classifier 45 of 73 = 0.62 | failed; a second classifier was written and passed on a fresh sample (45 of 45; readers' kappa 0.98); the counts of the first classifier are not used | [E8.7] |
 | Private set, second sealed part, one read: the control (KL-tools-3 above shipped, p < 0.05 under rule 1); if it holds, line L-AS on four grafts (each below its base under both miss rules; three or more with p < 0.05 under both; a mean cut of 12 or more per 230 units) | control +2 of 230 units, p 0.69. Report: the grafts are 21, 22, 27 and 21 below their base (rule 2: 20, 23, 28 and 20) | line not read; the graft counts are a report under a failed control; a one-fit control is not stable at this set size | [E8.6] |
 | Seed twins: "the graft's lead can be rounding" (a twin noise of 10 or more under rule 1), or "a recipe, not a draw" (each of three twins 6 or more below shipped, and near the graft) | twin noise 8 (rule 2: 11); the three twins are 8, 9 and 4 below shipped | neither line met: "not separated at this size"; the +12 of the second-fit file gets no reading | [E8.5] |
@@ -2521,7 +2661,7 @@ are in Table 3 and Section 5. The first ten rows are new in version 1.4 (the fir
 | Private set, development half: the gap between the two same-map files shows on fresh entries (above 4 misses, p < 0.05, under both miss rules) | +12 of 230 units (p 0.15); rule 2: +12 (p 0.11) | not shown at this size; by the plan the lines on the fit copies and on the graft arms were not read (their counts are a report); the control line of the set holds (+21, p 0.0076) | [E7.15] |
 | Private set, sealed half, one read: the control (KL-tools-3 above shipped, p < 0.05 under rule 1); if it holds, the graft is below its base (S-1, with 75 % of the base's misses or fewer) and below shipped (S-2), and the reverse copy is above shipped (S-3), each under both miss rules | control +16 of 230 units, p 0.065. Report: S-1 -24 (p 3.1e-4, ratio 0.70), rule 2 -16 (p 0.014, ratio 0.80); S-2 -7 (p 0.42), rule 2 -10 (p 0.23); S-3 +13 (p 0.087), rule 2 +6 (p 0.70) | the control fails, so the lines are not read; by the counts S-2 fails under both rules and S-1 fails its 75 % part under rule 2: the development lead did not hold; no repair is confirmed | [E7.16] |
 | Return-turn replay: the gap of the candidate map shows on each history (10 misses or more, p < 0.05) | +8 (p 0.17) on one history, +27 on the other; +35 on both together | valid by the line for both together; the reading is "mixed"; the locate step uses the one history | [E7.2] |
-| A replay of a file on its own history equals the live call on 90 % or more of the units (an expectation) | 95.0 % and 89.4 % (the replays ran on another machine) | reported | [E7.2] |
+| A replay of a file on its own history equals the live call on 90 % or more of the units (an expectation) | call / no call agrees in 95.0 % (190 of 200) and 89.4 % (177 of 198); live no call 32 and 57, replay no call 40 and 58 (the replays ran on another machine) | reported | [E7.2] |
 | Return-turn hunt: the 40 common raises or the 33 common cuts of the candidate maps carry 60 % or more of the gap (p < 0.05) | raises 0.48 (partial); cuts 0.19 (clear) | stop line "diffuse at the side level"; the hunt at the level of the map stopped; no candidate map built | [E7.8] |
 | Wording (a): the gap between the two files holds (above 0 on each history, p < 0.05) | +4 and +4; p 0.092 | not shown; the misses almost go away for both files | [E7.6] |
 | Wording (c), "ceiling": no call in 5 % or less of the units for both files | 7.0 % and 24.4 % | not met | [E7.6] |
@@ -2568,7 +2708,7 @@ are in Table 3 and Section 5. The first ten rows are new in version 1.4 (the fir
 We did not invent the quantizer, the trellis codec, or the 27B bit map, which is L0xRE-V2 by YourHighnessLA. We did
 not find a better 27B map that we could ship. The method found and repaired damage in context: KL-tools scores 70
 task-runs above the KL-only winner (seed-level p = 0.0017), its 8 raised projections carry the gain, and it is level
-with the published allocation on agent work at 7.9 % lower KL. Class-level KL found that repair, not a task probe.
+with the published allocation on agent work at 8.1 % lower KL. Class-level KL found that repair, not a task probe.
 KL-tools thinks much longer than the published allocation on one deep item in free generation and so failed a line
 written before the run; a forced reading under BF16 shows that this is not damage in the new map (both files share
 the departure from BF16, and after it BF16 prefers the long reply). A second candidate, with lower KL than the shipped
@@ -2636,9 +2776,8 @@ moved the count toward the file with more misses. One graft in the other directi
 of the private set, was not confirmed on the sealed half; a graft that lowers a habit on held-out turns has not been
 built.
 
-Open steps of the studies of Section 4.10. For the 27B model: the cost of stripped thinking on multi-step agent
-tasks and in long sessions; the one read of the sealed half of the second private set, which tests the amended family
-rule; designed fits of other groups or at other doses (the objective route of one group closed at one dose), read as
+Open steps of the studies of Section 4.10. For the 27B model: the cost of stripped thinking in long sessions and on
+more AppWorld seeds (two seeds show no cost and do not show it free [E14.1]); designed fits of other groups or at other doses (the objective route of one group closed at one dose), read as
 families against that control; the depth test at 245,000 tokens and on the
 12 GB path; the transplant arms that did not run (the output-projection fits of the linear-attention layers in
 layers 0-31 alone, and their complements; the split of the lower layer half; the split of the MLP kinds; the
@@ -2707,7 +2846,7 @@ tool-use evaluation, multi-turn state and patching: `evidence/RELATED.md`.
 
 Large language model agents, run as coding agents, ran most experiments, wrote most of the code and drafted most of
 this text, under the author's direction. The pass lines were written before each run, by the author or by an agent
-under his direction, and kept in a timestamped private record. The author checked the results against the logs and
+under the author's direction, and kept in a timestamped private record. The author checked the results against the logs and
 decided what ships and what is claimed. Every number in this paper is read from a log or a scorer output listed in
 `evidence/EVIDENCE.md`.
 
@@ -2759,7 +2898,10 @@ weights) and ShinMegamiBoson (LookAtMyQuant); Piotr Wilkin (llama.cpp Inkling 2 
 code we ported); Aldehir Rojas (the llama.cpp Inkling chat parser and the grammar-trigger guard whose absence in our
 port caused the harness failures of Section 4.8, and the lazy-grammar reasoning gating); Alexey Fateev (alesha-pro)
 and Peasant Smith and the Project Maya contributors (the per-token launch-overhead measurement on Inkling 2 Mini and
-the idea to fuse its glue launches); Killy (the voxel-pagoda prompt behind the bad-token check, and the independent test that found the drafter fault of Section 4.11); DogukanUrker (the PatchEval board and its public traces); the authors of HumanEval and
+the idea to fuse its glue launches); Killy (the voxel-pagoda prompt behind the bad-token check, and the independent test that found the drafter fault of Section 4.11); DogukanUrker (the PatchEval board and its public traces); Mia's AI Lab (the ask, the recipe and the independent
+report of patch 0050, Section 4.8b), TensorFold (Ash Hart and contributors), Jürgen Schmied (the TensorFold Inkling 2
+Mini CUDA engine), ajensenwaud (the TensorFold Inkling 2 reply and tool parser) and the vLLM team (the Inkling parser
+table); the authors of HumanEval and
 AppWorld.
 Testers and reporters of the releases: Lazm, Abdelrahman Waref, Mustafa YILDIRIM, loadnl and luluijn (AMD builds);
 Amel (donamelo), Doğukan Ürker, xgxx666, hyf03288 and XeonG (reports and fixes); Elhussein Ahmed (emourad; the Linux
@@ -2960,13 +3102,78 @@ terminal-bench/terminal-bench-2-1 with the Harbor harness 0.27.0 and the pi agen
 | arms of the fix study | D1 (effort xhigh, DEV), D2 (xhigh + r1, DEV); M = arm x (xhigh), L = arm xr1 (xhigh + r1); seeds 300 and 301; lines H1, H2 | the arms of the early-hand-over repair |
 | classes of the early hand-over | class A (the user is abroad and the agent never asked), class B (a hand-over before any user-side step) | counted by keywords, for counts only |
 | release guards | G1 (the return turn), G2 (BFCL single-turn AST), G3a (AppWorld request capture), G3b (BFCL multi_turn_base), G4a (identity) | the checks of release v1.2.3, rules off against on |
-| three moves | act / ask / give up (kit rule R43) | the moves at a tool decision of Table H6 |
+| three moves | act / ask / give up | the moves at a tool decision of Table H6 |
 | designed fits | E3-U (FU0-FU3), E3-R (FR0-FR3), E3-P0 | the dose arms: a Hessian that protects the tool-update signal; one that releases the absence-belief directions; one draw toward the parent's states |
 | shipped file in BF16's BFCL setup | K-ss (same-setup) | the 507 of Section 4.10 |
 | terminal-task readings | L (time limit lifted 10x), (a) speed-scaled, (c) own limit; classes E, S, N / T, H | the readings and failure classes of the Terminal-Bench 2.1 run |
 | studies of version 1.4 | seed twins (amendment lines), second sealed read (lines C, L-AS), depth test (lines D-1, D-2), families of fits (the lines on the twin spread; the family rule and its amendment; the classifier check), cost read of stripped thinking, seed amendment of the first-call confirm (line S), block-type read, serving-side test (parts D, a, a2, b), one tool declared, native tool-call check (its rule) | study names in `evidence/LINES.md` |
 
 ## Appendix B. Version history
+
+**Version 1.5.0 (2026-12-02).** The final version of this report: it corrects version 1.4 and adds the results
+of its reviews. Changes from two external reviews of version 1.4, from a review of 2026-12-02 and from the review of
+the release candidate:
+
+- Every figure takes its plotted numbers from the data at build time, and the check of the evidence repository now
+  compares those numbers (recomputed) with the committed ones, so a data change without a figure change fails; a
+  mutation self-test shows it. Figure 6 had its numbers typed in; a reviewer changed one observation in a copy, the
+  statistic moved (+21 to +20) and the figure did not. Figure 6 now plots the exact cluster-robust interval [E10.3].
+- New title: "Kintsugi: Where Average KL and Agent Totals Mislead at 2.5 Bits, and What Catches It" (version 1.3 and 1.4 had "Kintsugi: Task-Gated Repair
+  Reaches Full-Precision Agent Scores at 2.5 Bits"). The new title follows the data: average KL misranks maps,
+  agent totals hide single decisions, and task gates and decision-point probes catch both.
+- The abstract is about 300 words; the history of the versions moved from the introduction to this appendix.
+- The lineage of the shipped map (Scope), and what reaches full precision against what the task gate adds
+  (Section 1, Section 4.4): four maps that no task gate chose (the uniform map, the HAWQ-style map, the KL-only winner and KL-table B) are not
+  separated from BF16 at the seed level, and the shipped map is above it [E10.1, E10.2].
+- Section 4.4 gives the current trade of KL-tools (above the shipped file at temperature 0, level at 1.0, the return
+  turn at BF16's rate) next to the chronology of its gate.
+- The repair split is told in the words of its body (the raises carry it by the line; the 13 cuts alone give +38,
+  p = 0.097 [E6.5]; "both parts help" is not
+  excluded).
+- The tau3-bench repair: all 114 telecom tasks informed the discovery of the failure classes before the split; the 56
+  held-out tasks (of the same types) were held out from drafting the rule; effort xhigh is named next to the gain and
+  medium next to the BFCL cost; one-sided and two-sided p are labelled; the shared simulator seed of a run is stated.
+- The return turn in the abstract under both rules, with the whole-category count of BFCL in BF16's setup.
+- The tool rule on the parent (BF16, both seeds, matched): it also helps BF16, the parent model (86 to 104 of 112),
+  and helps our file more (72 to 103; interaction +0.116 [+0.045, +0.188]); by the words written first the habit is
+  "not separated" from the parent's; the hand-over before a user-side step is the parent's habit, about three times as common in our
+  runs (descriptive: 27 against 9 of 112), and the rule's gain is larger on our file (interaction p = 0.0064) [E10.4].
+- Corrections of the blind recount of v1.5 (E10.5): the hand-over counts are given over all task-runs first (the
+  failed-only counts labelled); "both end level" is not a pair claim; the maps behind "level with BF16" are named, with
+  the shipped map above BF16.
+- tau3-bench (audit 12-01): "level in each domain" holds for the one 278-task run only; on the 56 held-out telecom
+  tasks two more seeds put our file below BF16 without the rule (72 against 86 of 112, 8 against 22, exact
+  two-sided McNemar p = 0.016; cross-card) [E14.5].
+- Section 4.8b (new): the method applied for a lab that asked, patch 0050 for Inkling 2 Mini (the case that the
+  evidence repository's README names for version 1.5) [E14.2, E14.3, E11.1].
+- Corrections of a review of 12-02: the AppWorld KL-tools file has 8.1 % lower KL than the shipped file, not 7.9 %
+  (7.9 % is the plain file of the same map that the recall gate read; Table 2, Figure 3 (b), Sections 1, 4.4, 4.10
+  and 7) [E14.4]; the strip-thinking drop for the shipped file on fresh entries is not shown (Section 1) [E8.8]; the
+  cost of stripped thinking on AppWorld: no cost is shown at two seeds, and it is not shown free (it was "not
+  measured on agent tasks") [E14.1]; the four-seed first-call counts of Inkling 2 Mini name their rule (Section 4.10).
+- Corrections of the review of the release candidate: the abstract says that a line written first kept the repaired
+  map out of the release, and that class-level KL (not the task gate) found it; Inkling 2 Mini "is level with" its
+  official weights; the tau3-bench level result is "in one run"; the shipped map above BF16 is given in both setups
+  with the rows of each (+56 in the 12 GB setup [E5.2]; seed-level p = 0.014 in BF16's setup [E5.5]; it was given as
+  p = 0.015 with no row); the paired counts of the held-out telecom pair without the rule have their own row, with
+  the p labelled exact two-sided [E14.5]; the hand-over counts of Section 1 name their seed.
+- The return-turn replay (Section 4.10): the replay agrees with the live call on call / no call (190 of 200 and 177
+  of 198 units), not on the reply itself; 57 of 198 against 32 of 200 are the live counts (the replay counts of the
+  same cells are 58 and 40), and p = 2.5e-4 tests the live pair [E7.2].
+- The sentences on the sealed half of the private set now say that it is not reported in this document.
+- Persons: contributors are named or written as "they / their" (the LookAtMyQuant author's text; the statement on
+  the use of AI). Acknowledgements add Mia's AI Lab, TensorFold (Ash Hart and contributors), Jürgen Schmied,
+  ajensenwaud and the vLLM team for Section 4.8b.
+- New and changed rows of `evidence/EVIDENCE.md`: E10.1-E10.5, E11.1, E14.1-E14.5; E5.11 states both KL values with their
+  files. Section numbers W12 and W13 are not used in this copy of the evidence table.
+- The evidence repository: README.md is an index; the tables of what each script recomputes are in `REPRODUCE.md`.
+
+*The history of the versions (moved from the introduction in version 1.5).* Version 1.2 added the mechanism of the
+agent result: a reading of every failed run of the second batch, and four tests that followed from it (Section 4.3).
+Version 1.3 made that reading a procedure and applied it to a second decision of the 27B model and to a second model
+family (Section 4.10). Version 1.4 added the lever: for each habit, the cheapest change that moves it, and what that
+change costs; it also repaired one habit outside the weights on held-out tasks, and it reported the negative result
+of the first designed attempt inside the weights.
 
 **Version 1.4 (2026-11-28).** Section 4.10 now goes from the diagnosis of a habit to its lever.
 New results, each from a study made after version 1.3:
@@ -2994,7 +3201,7 @@ New results, each from a study made after version 1.3:
   version 1.3, "a file that is closer to the parent has more of the parent's habit", is withdrawn by a line written
   first. After the fact, the grafts lower the replies that ask first, not the absence belief [E8.7].
 - The cost of stripped thinking: free on 216 earlier tool turns of short conversations; not measured on agent tasks
-  [E8.8]. With one code tool declared in the request, no first reply is dead for the official weights (261 of 417
+  [E8.8] (version 1.5: on AppWorld no cost is shown at two seeds, pooled p = 0.35; it is not shown free [E14.1]). With one code tool declared in the request, no first reply is dead for the official weights (261 of 417
   with no tool), for M2 or for the public 2-bit file, if the client executes the tool calls [E8.9]. With the tools
   declared, M2's native calls pass as often as the official weights' on 1,000 single-turn BFCL entries (889 and
   889): no loss on the native tool channel is shown [E8.10].
@@ -3007,8 +3214,8 @@ New results, each from a study made after version 1.3:
   it in release v1.2.2; 0 of 22 of our run families had the conditions, so no published number changes [E8.13].
 - A repair outside the weights, confirmed on held-out tasks (new in Section 4.10; results of 11-28): a 141-word
   general rule in the serving layer, written on the development half of the telecom tasks of tau3-bench, lifts the
-  held-out half at effort xhigh from 37 to 50 of 56 (p = 0.0012) and a second seed from 35 to 53, with airline and retail level; it
-  removes the hand-overs before a user-side step (7 to 0). It costs BFCL multi_turn_base tasks with no user (151 to
+  held-out half at effort xhigh from 37 to 50 of 56 (one-sided p = 0.0012) and a second seed from 35 to 53, with airline and retail level; it
+  removes most hand-overs before a user-side step (all such hand-overs 10 to 2; on the failed task-runs 7 to 0). It costs BFCL multi_turn_base tasks with no user (151 to
   140), so release v1.2.3 ships it as an option that is off by default. A run of the v1.2.3 package as staged (equal to the
   published asset) with the option on: 245 of 278, labelled [E8.14, E8.15]. A new card row and a new procedure step 5 (score each lever on act, ask
   and give up, with and without a person who can act).
@@ -3021,7 +3228,9 @@ New results, each from a study made after version 1.3:
   habit about timeouts on long shell commands, post hoc [E8.18].
 - A blind recount of rows E8.1 to E8.13 by a fresh agent; its five points are fixed or stated (one unit count,
   600 to 599; a validity line's n; a scorer's error rule; both readings of an amended clause; a grouping of one
-  reply) [E8.19]. On tau3-bench our file with no rule is level with BF16 on all 278 tasks (214 against 216) and in each domain [E8.20].
+  reply) [E8.19]. On tau3-bench our file with no rule is level with BF16 on all 278 tasks (214 against 216) [E8.20]; on held-out telecom
+  tasks two more seeds put it below BF16 without the rule (72 against 86 of 112, 8 against 22, exact two-sided
+  McNemar p = 0.016; cross-card) [E14.5].
 - Ten lines that a run missed are new in Table 10 (four from 11-28).
 - The abstract, the introduction, Sections 6 to 8 and the AI-use statement now state the claim of this version:
   repair at the decision point is shown outside the weights; repair inside the weights is open.

@@ -33,6 +33,22 @@ PART 14b. BF16 paired by task with arm M (effort xhigh, no rule, seed 300) on al
   telecom: n 114; K 76, BF16 84; K only 8, BF16 only 16; McNemar two-sided p 0.15; K - BF16 -0.070 [-0.153, +0.013] (with a corrected phi [-0.154, +0.015]); BF16 ends {'user_stop': 114}
   all: n 278; K 214, BF16 216; K only 29, BF16 only 31; McNemar two-sided p 0.90; K - BF16 -0.007 [-0.062, +0.048]
 
+PART 14c. Rule r1 on BF16 against rule r1 on Kintsugi-27B, telecom HELD-OUT, seeds 300 + 301 (lab record tau3-bf16-rule-20261129)
+  BF16 seed 300: off 43, on 54 (on only 11, off only 0; exact McNemar one-sided p 0.00049)
+  BF16 seed 301: off 43, on 50 (on only 10, off only 3; exact McNemar one-sided p 0.0461)
+  BF16 seed pooled: off 86, on 104 (on only 21, off only 3; exact McNemar one-sided p 0.00014)
+  BF16 failure classes over the two seeds (failed, class A, class B): off [26, 17, 4], on [8, 3, 3]
+  Kintsugi seed 300: off 37, on 50 (on only 15, off only 2; exact McNemar one-sided p 0.0012)
+  Kintsugi seed 301: off 35, on 53 (on only 18, off only 0; exact McNemar one-sided p 3.8e-06)
+  Kintsugi seed pooled: off 72, on 103 (on only 33, off only 2; exact McNemar one-sided p 1.8e-08)
+  Kintsugi failure classes over the two seeds (failed, class A, class B): off [40, 25, 20], on [9, 4, 0]
+  interaction d = (K on - K off) - (B on - B off) over 112 (task, seed) pairs: mean +0.116; values {-2: 1, -1: 10, 0: 78, 1: 21, 2: 2} (the bootstrap interval and the permutation p are the study's)
+  added 12-02 (paper v1.5, E14.5): output of lab:v15_tau3_pair.py, the same code as this part
+  pair without the rule, Kintsugi off against BF16 off, seed 300: Kintsugi 37, BF16 43 of 56 (Kintsugi only 3, BF16 only 9; exact McNemar two-sided p 0.15)
+  pair without the rule, Kintsugi off against BF16 off, seed 301: Kintsugi 35, BF16 43 of 56 (Kintsugi only 5, BF16 only 13; exact McNemar two-sided p 0.0963)
+  pair without the rule, Kintsugi off against BF16 off, seed pooled: Kintsugi 72, BF16 86 of 112 (Kintsugi only 8, BF16 only 22; exact McNemar two-sided p 0.0161)
+  pair without the rule, by task over the two seeds (Kintsugi passes - BF16 passes): Kintsugi lower on 16 tasks, higher on 2, equal on 38; values {-1: 16, 0: 38, 1: 2}
+
 PART 15. The v1.2.3 guards: rules OFF against ON on one box (lab record of the release study)
   G3b multi_turn_base: 200 entries; OFF 151, ON 140; ON only 3, OFF only 14; sign p 0.0127
   G2 single-turn AST: 1000 entries; OFF 938, ON 933; ON only 9, OFF only 14; sign p 0.40

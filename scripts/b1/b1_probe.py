@@ -1,4 +1,4 @@
-"""B1 probe (docs/paper/GAPS.md # B1): teacher-forced recall margins of one haystack document of the B1 population on
+"""B1 probe (evidence/LINES.md; record section B1): teacher-forced recall margins of one haystack document of the B1 population on
 a running Kintsugi llama-server (Qwen3.8-27B). Standard library only (runs on the box with python3 -I).
 
     python3 -I -X utf8 b1_probe.py --base http://127.0.0.1:18090 --pop population.jsonl.gz --pop-sha <sha256> \

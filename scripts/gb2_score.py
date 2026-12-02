@@ -1,4 +1,4 @@
-"""G-B2 scorer (docs/paper/GAPS.md # G-B2; statistic and line written before any run). Deterministic.
+"""G-B2 scorer (evidence/LINES.md; record section G-B2; statistic and line written before any run). Deterministic.
     python -I -X utf8 tools/gb2/gb2_score.py      -> logs/gb2/gb2-result.txt
 
 Data: logs/tdm/gb2-{shipped,U1,H1}/p1.jsonl (probe P1, tools/tdm/p1.py: the 44 G2 items at 117,000, one /completion

@@ -3,7 +3,11 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24455575.svg)](https://doi.org/10.5281/zenodo.24455575)
 
 Find where an LLM agent's decisions go wrong (act, ask, give up), and repair each fault at the cheapest layer: the
-prompt, the serving stack or the weights. Paper and evidence by Cary Palmer. Current version: 1.4 (2026-11-28).
+prompt, the serving stack or the weights. Paper and evidence by Cary Palmer. Current version: 1.5.0 (2026-12-02).
+
+**Status.** This is the long project report and evidence archive of the Kintsugi work. Version 1.5 corrects version
+1.4 and adds the results of its reviews (Appendix B lists every change). It is the final version of this report.
+Later results go to separate, shorter papers.
 
 ## Start here
 
@@ -11,16 +15,18 @@ Average metrics (KL, top-1 agreement, benchmark totals) can show two builds as e
 decisions at single points of an agent task. The method finds those points, freezes them, replays them and locates
 the cause. Then it repairs the fault at the cheapest layer that moves it.
 
-Most of the paper is about 2.5-bit quantized builds, because quantization amplifies these habits. The habits
-themselves come from the full-precision parent, so the method works on full-precision models too. Example: patch 0050
-for Inkling 2 Mini (the official weights) gives back the code that the server dropped when the request declared no
+Most of the paper is about 2.5-bit quantized builds. The habits themselves come from the full-precision parent, and
+a bit map can move how often they show, so the method works on full-precision models too. Example: patch 0050 for
+Inkling 2 Mini (the official weights) gives back the code that the server dropped when the request declared no
 tools. Mia's AI Lab shipped it in their TensorFold recipe v3.5
-([post](https://x.com/MiaAI_lab/status/2127398503361974383)). This case comes in paper version 1.5.
+([post](https://x.com/MiaAI_lab/status/2127398503361974383)). The paper gives this case in Section 4.8b.
 
-## Main claims (version 1.4)
+## Main claims (version 1.5)
 
-- **Task gates, not average KL, choose the bit map.** Kintsugi-27B (Qwen3.8-27B at 2.47 bits per weight, one 12 GB
-  GPU) reaches the agent scores of the full-precision model on the tasks we gate on (paper title and Sections 4.1-4.6).
+- **Task gates, not average KL, choose the bit map.** On Qwen3.8-27B (Kintsugi-27B: 2.47 bits per weight, one 12 GB
+  GPU), six bit maps of one size and codec score 586 to 680 of 834 AppWorld task-runs, out of KL order. The task gate
+  caught lower-KL maps that lose; a repaired map, found by class-level KL, scores above BF16 on four seeds
+  (Sections 4.1-4.6).
 - **Decision-point habits.** A procedure to detect a habit that a benchmark total hides, to replay it and to locate
   it by tensor copies, on two model families (Section 4.10).
 - **Repair outside the weights is shown:** a 141-word tool rule, confirmed on the held-out half of the telecom tasks
@@ -40,7 +46,7 @@ line written before its run ([`evidence/LINES.md`](evidence/LINES.md)).
 | Related work, with one-line differences | [`evidence/RELATED.md`](evidence/RELATED.md) |
 | A patch proposal for per-call seeds in AppWorld | [`evidence/SEED-FIX.md`](evidence/SEED-FIX.md) |
 | Reproduce the statistics and figures (CPU only), and what cannot be recomputed here | [`REPRODUCE.md`](REPRODUCE.md) |
-| What each version changed | [`CHANGELOG.md`](CHANGELOG.md) and Appendix B of the paper |
+| What each version changed (version 1.5: corrections of version 1.4) | [`CHANGELOG.md`](CHANGELOG.md) and Appendix B of the paper |
 
 ## The models
 
@@ -61,5 +67,5 @@ line written before its run ([`evidence/LINES.md`](evidence/LINES.md)).
 
 ## Cite
 
-Palmer, C. (2026). *Kintsugi: Task-Gated Repair Reaches Full-Precision Agent Scores at 2.5 Bits*. Zenodo.
+Palmer, C. (2026). *Kintsugi: Where Average KL and Agent Totals Mislead at 2.5 Bits, and What Catches It*. Zenodo.
 https://doi.org/10.5281/zenodo.24455575 (machine-readable: `CITATION.cff`; Zenodo gives each version its own DOI).
