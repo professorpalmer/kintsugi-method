@@ -34,8 +34,7 @@ tools. Mia's AI Lab shipped it in their TensorFold recipe v3.5
   (Section 4.10, Table H5). The serving stack: patch 0050 for Inkling 2 Mini changes no token and cuts the first
   replies with no code block from 385 to 18 of 834 on an outside lab's recipe (Section 4.8b). It fixes the output,
   not the habit, and we claim no task gain from it.
-- **Repair inside the weights: confirmed on sealed data, after this report.** In this report the first designed
-  fits did not move the habit (Section 4.10). Later work has a weights edit that cuts the give-up replies by about
+- **Repair inside the weights: confirmed on sealed data, after this report.** Later work has a weights edit that cuts the give-up replies by about
   half against its unedited base file, and that also beats a placebo edit of the same size in the same places. The
   test was one read of a sealed block of 1,200 entries, with the pass lines written before the block was built. Reads of side effects and of live use are in progress. The data and the method come with a separate paper.
 
