@@ -29,9 +29,15 @@ tools. Mia's AI Lab shipped it in their TensorFold recipe v3.5
   (Sections 4.1-4.6).
 - **Decision-point habits.** A procedure to detect a habit that a benchmark total hides, to replay it and to locate
   it by tensor copies, on two model families (Section 4.10).
-- **Repair outside the weights is shown:** a 141-word tool rule, confirmed on the held-out half of the telecom tasks
-  of tau3-bench and on a second seed, with its cost on BFCL measured (Section 4.10, Table H5).
-- **Repair inside the weights is open:** the first designed fits did not move the habit.
+- **Repair outside the weights is shown, at two layers.** The prompt: a 141-word tool rule, confirmed on the
+  held-out half of the telecom tasks of tau3-bench and on a second seed, with its cost on BFCL measured
+  (Section 4.10, Table H5). The serving stack: patch 0050 for Inkling 2 Mini changes no token and cuts the first
+  replies with no code block from 385 to 18 of 834 on an outside lab's recipe (Section 4.8b). It fixes the output,
+  not the habit, and we claim no task gain from it.
+- **Repair inside the weights: not shown in this report; a first result is in independent checks.** The first
+  designed fits did not move the habit (Section 4.10). After this report, a weights edit gave fewer give-up replies
+  than its unedited base file on entries that were held back for the test. More reads are in progress. The data and
+  the method come with a separate paper when the independent checks are done.
 
 Every number cites a row of [`evidence/EVIDENCE.md`](evidence/EVIDENCE.md) as [E#.#], and every claim is judged by a
 line written before its run ([`evidence/LINES.md`](evidence/LINES.md)).
