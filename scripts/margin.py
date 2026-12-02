@@ -1,4 +1,4 @@
-"""Continuous recall score of retrieval items (coordinator's request, 2026-11-19 ~17:30): teacher-force the correct
+"""Continuous recall score of retrieval items (request of 2026-11-19 ~17:30): teacher-force the correct
 answer and record, over the answer tokens, margin = logp(correct token) - logp(best wrong token):
 min, sum, mean, and the first answer position where the margin is negative. Runs against a llama-server that is up.
 

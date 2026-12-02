@@ -1,4 +1,4 @@
-"""B1 scorer (docs/paper/GAPS.md # B1; statistic and lines written before any run). Deterministic.
+"""B1 scorer (evidence/LINES.md; record section B1; statistic and lines written before any run). Deterministic.
     python -I -X utf8 tools/b1/b1_score.py --dir <box out dir> [--out logs/b1/b1-result.txt]
 
 Input: <dir>/<arm>-doc<HH>.jsonl (tools/b1/b1_probe.py, method gf), arms below; <dir>/repeat/shipped-doc00.jsonl (the

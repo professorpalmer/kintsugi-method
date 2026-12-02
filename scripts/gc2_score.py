@@ -1,4 +1,4 @@
-"""G-C2 scorer (docs/paper/GAPS.md # G-C2; statistic and lines written before any run). Deterministic.
+"""G-C2 scorer (evidence/LINES.md; record section G-C2; statistic and lines written before any run). Deterministic.
     python -I -X utf8 tools/gc2/gc2_score.py      -> logs/gc2/gc2-result.txt
 
 Data (Machine change, 16:2x): every statistic uses the box records logs/gc2/box/out/<arm>-<depth>-<family>.jsonl

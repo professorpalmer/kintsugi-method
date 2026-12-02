@@ -47,6 +47,13 @@ V3ac-h32                   0.05640   90.93%
 V5t                        0.05192   91.29%
 V5t against V3ac-h32: mean KL -7.9 % [-9.1, -6.9] (bootstrap over documents); lower KL on 254 of 295 documents
 
+$ kl_docs.py p1 V3ac-h32 V5tc-h32
+p1: documents covered by every file: 295; gen rows 376,086
+name                       mean KL    top-1
+V3ac-h32                   0.05640   90.93%
+V5tc-h32                   0.05185   91.30%
+V5tc-h32 against V3ac-h32: mean KL -8.1 % [-9.2, -7.0] (bootstrap over documents); lower KL on 255 of 295 documents
+
 $ kl_docs.py p1 box-V3ac-h32 box-U1c-h32 box-H1c-h32
 p1: documents covered by every file: 295; gen rows 376,086
 name                       mean KL    top-1

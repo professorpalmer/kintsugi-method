@@ -162,19 +162,19 @@ PART 10. Inkling 2 Mini, first call with ONE code tool declared in the request (
   TD-U (public 2-bit file): 417 first calls; fenced block 69 (16.5 %); well-formed tool call 348 (83.5 %); both 0; dead (neither) 0; tool calls that are not well-formed 0; cut at the cap 0; the tool-call code runs with no exception 327 of 348; it runs and shows output 326
   wrote lab:inkling-tools-units.csv: 1251 lines
 
-PART 11. Inkling 2 Mini, BFCL v3 non-live AST check with tools declared (research/inkling-bfcl-20261127/data/rows/BFC-*.tar.gz)
+PART 11. Inkling 2 Mini, BFCL v3 non-live AST check with tools declared (lab record inkling-bfcl-20261127)
   FP (official weights): simple_python 373 / 400; multiple 179 / 200; parallel 177 / 200; parallel_multiple 160 / 200; all 889 / 1000 (88.9 %); replies with tool calls 989, text 11, empty 0; decoder failures 12
   OURS (M2): simple_python 368 / 400; multiple 180 / 200; parallel 179 / 200; parallel_multiple 162 / 200; all 889 / 1000 (88.9 %); replies with tool calls 990, text 10, empty 0; decoder failures 10
   UQ2 (public 2-bit file): simple_python 367 / 400; multiple 182 / 200; parallel 177 / 200; parallel_multiple 162 / 200; all 888 / 1000 (88.8 %); replies with tool calls 987, text 13, empty 0; decoder failures 14
   wrote lab:inkling-bfcl-entries.csv: 3000 lines (public BFCL ids, pass flags and the reply kind only)
 
-PART 12. Kintsugi-27B v1.2.1 on tau3-bench, a pilot: 5 tasks per text domain, 1 trial (research/tau3-pilot-20261127/data/box/results)
+PART 12. Kintsugi-27B v1.2.1 on tau3-bench, a pilot: 5 tasks per text domain, 1 trial (lab record tau3-pilot-20261127)
   airline: 5 tasks, trials [0]; reward 1 in 5 of 5; agent calls 30; largest prompt 8147 tokens; ends {'user_stop': 5}; user simulator cost 0.0344 USD; simulation time 147 s
   retail: 5 tasks, trials [0]; reward 1 in 5 of 5; agent calls 64; largest prompt 11545 tokens; ends {'user_stop': 5}; user simulator cost 0.0457 USD; simulation time 247 s
   telecom: 5 tasks, trials [0]; reward 1 in 3 of 5; agent calls 55; largest prompt 10660 tokens; ends {'user_stop': 5}; user simulator cost 0.3004 USD; simulation time 317 s
   all: reward 1 in 13 of 15; agent calls 149; largest prompt 11545 tokens (every call under 16,384); user simulator cost 0.3804 USD; simulation time 711 s
 
-PART 12b. Kintsugi-27B v1.2.1 on tau3-bench, the full trial: all base-split tasks, 1 trial (research/tau3-pilot-20261127/data/full/results)
+PART 12b. Kintsugi-27B v1.2.1 on tau3-bench, the full trial: all base-split tasks, 1 trial (lab record tau3-pilot-20261127)
   airline: 50 tasks, trials [0]; reward 1 in 44 of 50 = 0.880 (95 % Wilson 0.762-0.944); agent calls 542; ends {'user_stop': 50}
   retail: 114 tasks, trials [0]; reward 1 in 98 of 114 = 0.860 (95 % Wilson 0.784-0.912); agent calls 1366; ends {'user_stop': 114}
   telecom: 114 tasks, trials [0]; reward 1 in 61 of 114 = 0.535 (95 % Wilson 0.444-0.624); agent calls 1496; ends {'user_stop': 114}

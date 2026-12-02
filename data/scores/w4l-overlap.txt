@@ -1,4 +1,4 @@
-his mix: 16918 documents, 44822335 distinct 50-character windows; {'arb_Arab': (746, 2917720), 'chat': (1052, 5699261), 'cmn_Hani': (2100, 2858721), 'code': (822, 4310254), 'deu_Latn': (1125, 2912508), 'en': (1400, 5905614), 'fra_Latn': (1056, 2931624), 'hin_Deva': (1340, 2884632), 'jpn_Jpan': (1995, 2861124), 'kor_Hang': (2430, 2760170), 'por_Latn': (1077, 2920244), 'rus_Cyrl': (836, 2928744), 'spa_Latn': (939, 2937914)}
+the author's mix: 16918 documents, 44822335 distinct 50-character windows; {'arb_Arab': (746, 2917720), 'chat': (1052, 5699261), 'cmn_Hani': (2100, 2858721), 'code': (822, 4310254), 'deu_Latn': (1125, 2912508), 'en': (1400, 5905614), 'fra_Latn': (1056, 2931624), 'hin_Deva': (1340, 2884632), 'jpn_Jpan': (1995, 2861124), 'kor_Hang': (2430, 2760170), 'por_Latn': (1077, 2920244), 'rus_Cyrl': (836, 2928744), 'spa_Latn': (939, 2937914)}
 golden documents: 298; median share 0.00000, p99 0.11199, max 1.00000; >= 5 %: 5; >= 50 %: 3
   fineweb-edu                      docs  52  max 1.00000  mean 0.05796
   nemotron-swe                     docs   1  max 0.08453  mean 0.08453

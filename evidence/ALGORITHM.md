@@ -191,8 +191,8 @@ procedure. Costs are the measured costs of our runs.
     198).
   - *A self-repeat.* Run the reference cell again with the same seeds, and once with other seeds. The replay noise F
     is the larger difference, and at least 2 (ours: 0 of 200 units differ).
-  - *Live against replay.* A file on its own history repeats its live call (expected: 90 % or more of the units;
-    ours: 95.0 % and 89.4 %, across machines).
+  - *Live against replay.* A file on its own history repeats its live call on the outcome that the rule reads
+    (call / no call; expected: 90 % or more of the units; ours: 95.0 % and 89.4 %, across machines).
   - *The 2 x 2.* Two files on two histories, with the line "the gap reproduces" written first (a size, a p and
     more than 2 x F). Report whether the gap depends on the history (ours: it does; the reading was "mixed").
 - A turn with no model history (the first call of a task) needs no recorded history: the built request is the whole

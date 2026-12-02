@@ -1,0 +1,4 @@
+  pair without the rule, Kintsugi off against BF16 off, seed 300: Kintsugi 37, BF16 43 of 56 (Kintsugi only 3, BF16 only 9; exact McNemar two-sided p 0.15)
+  pair without the rule, Kintsugi off against BF16 off, seed 301: Kintsugi 35, BF16 43 of 56 (Kintsugi only 5, BF16 only 13; exact McNemar two-sided p 0.0963)
+  pair without the rule, Kintsugi off against BF16 off, seed pooled: Kintsugi 72, BF16 86 of 112 (Kintsugi only 8, BF16 only 22; exact McNemar two-sided p 0.0161)
+  pair without the rule, by task over the two seeds (Kintsugi passes - BF16 passes): Kintsugi lower on 16 tasks, higher on 2, equal on 38; values {-1: 16, 0: 38, 1: 2}

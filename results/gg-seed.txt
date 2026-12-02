@@ -166,6 +166,26 @@ G-G (seed clustering): evidence/LINES.md section 6; CPU, deterministic
      total +0 of 834; task-level sign p 1 (as before); seed signs +1 / -1, sign test across seeds p 1; t across seeds t +0.00 df 1 p 1
      between-seed var of D_s 32.0 vs within-seed var 76.1 (ratio 0.42); design-effect test (phiD 2.75) z +0.00 p 1; cluster-robust 95 % [-40.2, +40.2]
      -> report only
+  v1.5: U1 vs BF16 [report]: s106 325-303=+22 (68/46, p 0.0487); s107 305-311=-6 (49/55, p 0.624)
+     total +16 of 834; task-level sign p 0.31 (as before); seed signs +1 / -1, sign test across seeds p 1; t across seeds t +0.57 df 1 p 0.67
+     between-seed var of D_s 392.0 vs within-seed var 107.6 (ratio 3.64); design-effect test (phiD 2.75) z +0.66 p 0.51; cluster-robust 95 % [-31.6, +63.6]
+     -> report only
+  v1.5: H1 vs BF16 [report]: s106 334-303=+31 (69/38, p 0.00353); s107 303-311=-8 (48/56, p 0.493)
+     total +23 of 834; task-level sign p 0.13 (as before); seed signs +1 / -1, sign test across seeds p 1; t across seeds t +0.59 df 1 p 0.661
+     between-seed var of D_s 760.5 vs within-seed var 102.8 (ratio 7.40); design-effect test (phiD 2.75) z +0.96 p 0.335; cluster-robust 95 % [-23.8, +69.8]
+     -> report only
+  v1.5: V5bc vs BF16 [report]: s106 304-303=+1 (52/51, p 1); s107 306-311=-5 (50/55, p 0.696)
+     total -4 of 834; task-level sign p 0.835 (as before); seed signs +1 / -1, sign test across seeds p 1; t across seeds t -0.67 df 1 p 0.626
+     between-seed var of D_s 18.0 vs within-seed var 103.6 (ratio 0.17); design-effect test (phiD 2.75) z -0.17 p 0.866; cluster-robust 95 % [-50.4, +42.4]
+     -> report only
+  v1.5: V5cc vs BF16 [report]: s106 292-303=-11 (47/58, p 0.329); s107 294-311=-17 (45/62, p 0.122)
+     total -28 of 834; task-level sign p 0.0634 (as before); seed signs +0 / -2, sign test across seeds p 0.5; t across seeds t -4.67 df 1 p 0.134
+     between-seed var of D_s 18.0 vs within-seed var 105.4 (ratio 0.17); design-effect test (phiD 2.75) z -1.17 p 0.241; cluster-robust 95 % [-74.8, +18.8]
+     -> report only
+  v1.5: V5tc vs BF16 [report]: s106 333-303=+30 (71/41, p 0.00589); s107 347-311=+36 (66/30, p 0.000306)
+     total +66 of 834; task-level sign p 5.54e-06 (as before); seed signs +2 / -0, sign test across seeds p 0.5; t across seeds t +11.00 df 1 p 0.0577
+     between-seed var of D_s 18.0 vs within-seed var 101.9 (ratio 0.18); design-effect test (phiD 2.75) z +2.79 p 0.00521; cluster-robust 95 % [+19.7, +112.3]
+     -> report only
 
 VERDICT TABLE: comparison | claim | total | task-level p (as before) | design-effect p | cluster-robust 95 % | seed signs | t across seeds p | verdict
   shipped vs BF16 (W2-A + W2-A2) | + | +117 / 1668 | 9.2e-09 | 0.00051 | [+51, +183] | +4/-0 | 0.0014 | KEEPS p < 0.05 at the seed level
@@ -189,3 +209,8 @@ VERDICT TABLE: comparison | claim | total | task-level p (as before) | design-ef
   Inkling W2-I M2 vs FULL, not worse | NI | +34 / 834 | 0.0084 | 0.017 | [+6, +62] | +2/-0 | 0.39 | KEEPS 'not worse' (lower end +6.1 > -25.0)
   W2-K: noH2 (exact head) vs W2-K (3-bit head) | report | +17 / 834 | 0.2 | 0.41 | [-23, +57] | +2/-0 | 0.46 | report only
   W2-K vs shipped | report | +0 / 834 | 1 | 1 | [-40, +40] | +1/-1 | 1 | report only
+  v1.5: U1 vs BF16 | report | +16 / 834 | 0.31 | 0.51 | [-32, +64] | +1/-1 | 0.67 | report only
+  v1.5: H1 vs BF16 | report | +23 / 834 | 0.13 | 0.33 | [-24, +70] | +1/-1 | 0.66 | report only
+  v1.5: V5bc vs BF16 | report | -4 / 834 | 0.84 | 0.87 | [-50, +42] | +1/-1 | 0.63 | report only
+  v1.5: V5cc vs BF16 | report | -28 / 834 | 0.063 | 0.24 | [-75, +19] | +0/-2 | 0.13 | report only
+  v1.5: V5tc vs BF16 | report | +66 / 834 | 5.5e-06 | 0.0052 | [+20, +112] | +2/-0 | 0.058 | report only
