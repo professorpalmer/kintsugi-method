@@ -11,8 +11,9 @@ credit, provide a link to the licence, and indicate if changes were made.
 Full legal code (online): https://creativecommons.org/licenses/by/4.0/legalcode
 Summary: https://creativecommons.org/licenses/by/4.0/
 
-Credit line: Cary Palmer, "Kintsugi: Find and Repair Quantization Damage Where Tasks Break, Not Where Averages Look"
-(2026), https://github.com/professorpalmer/kintsugi-method (see CITATION.cff for the DOI).
+Credit line: Cary Palmer, "Kintsugi: Where Average KL and Agent Totals Mislead at 2.5 Bits, and What Catches It"
+(2026), https://github.com/professorpalmer/kintsugi-method (see CITATION.cff for the DOI). Earlier versions of the
+report had other titles (CHANGELOG.md); a credit with an earlier title and the same DOI is also correct.
 
 ## Full legal code
 
