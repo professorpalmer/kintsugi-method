@@ -34,9 +34,24 @@ tools. Mia's AI Lab shipped it in their TensorFold recipe v3.5
   (Section 4.10, Table H5). The serving stack: patch 0050 for Inkling 2 Mini changes no token and cuts the first
   replies with no code block from 385 to 18 of 834 on an outside lab's recipe (Section 4.8b). It fixes the output,
   not the habit, and we claim no task gain from it.
-- **Repair inside the weights: confirmed on sealed data, after this report.** Later work has a weights edit that cuts the give-up replies by about
-  half against its unedited base file, and that also beats a placebo edit of the same size in the same places. The
-  test was one read of a sealed block of 1,200 entries, with the pass lines written before the block was built. Reads of side effects and of live use are in progress. The data and the method come with a separate paper.
+- **Repair inside the weights: shown on a sealed block and on the model's own histories, after this report.** Later
+  work has a weights edit that is a fix of the give-up habit at the return turn: fewer give-up replies on a sealed
+  block and on the file's own histories, no harm found at the turn where the tool is absent, and none found with a
+  simulated user. (At the return turn of BFCL miss_func, a tool that was withheld is back in the tool list; a give-up
+  reply still says that the tool is absent or that the task cannot be done.) The edit is in a research file, not in
+  a release. Its unedited base file is the candidate map of Section 4.10, which misses the returned tool more often
+  than the shipped file [E7.1] and gives more give-up replies (231 against 57 on the sealed block below). On a sealed
+  block of 1,200 entries, each replayed on two recorded histories, the edit cuts the give-up replies by about half
+  against the base file (117 against 231 of 2,400 replies), and it also beats a placebo edit of the same size in the
+  same places (117 against 191). In a read of 600 new entries where each file makes its own history (a scripted
+  benchmark loop, not people), the counts are 22 against 75 for the base file and 22 against 60 for the placebo. A
+  read with a simulated user (tau3-bench telecom, 114 tasks, two seeds, a margin of 8 points, one fit per file) found
+  no harm in the tasks passed or in the hand-overs to a human agent. That benchmark has no return turn, so it looks
+  only for side effects, and a harm smaller than 8 points can pass. Each of these reads was scored once, with its
+  pass lines written before the read. Limits: on the sealed replay the edited file does not reach the shipped file
+  (117 against 57 give-up replies); one model family; with the simulated user, one benchmark domain, no placebo arm,
+  a test build and not a release build, and a simulator, not a person. The data and the method come with a separate
+  paper.
 
 Every number cites a row of [`evidence/EVIDENCE.md`](evidence/EVIDENCE.md) as [E#.#], and every claim is judged by a
 line written before its run ([`evidence/LINES.md`](evidence/LINES.md)).
