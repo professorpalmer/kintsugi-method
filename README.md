@@ -24,37 +24,25 @@ tools. Mia's AI Lab shipped it in their TensorFold recipe v3.5
 ## Main claims (version 1.5)
 
 - **Task gates, not average KL, choose the bit map.** On Qwen3.8-27B (Kintsugi-27B: 2.47 bits per weight, one 12 GB
-  GPU), six bit maps of one size and codec score 586 to 680 of 834 AppWorld task-runs, out of KL order. The task gate
-  caught lower-KL maps that lose; a repaired map, found by class-level KL, scores above BF16 on four seeds
-  (Sections 4.1-4.6).
-- **Decision-point habits.** A procedure to detect a habit that a benchmark total hides, to replay it and to locate
+  GPU), six bit maps of one size and codec score 586 to 680 of 834 AppWorld task-runs, out of KL order. A repaired
+  map scores above BF16 on four seeds (Sections 4.1-4.6).
+- **A benchmark total can hide a decision-point habit.** One procedure detects such a habit, replays it and locates
   it by tensor copies, on two model families (Section 4.10).
-- **Repair outside the weights is shown, at two layers.** The prompt: a 141-word tool rule, confirmed on the
-  held-out half of the telecom tasks of tau3-bench and on a second seed, with its cost on BFCL measured
-  (Section 4.10, Table H5). The serving stack: patch 0050 for Inkling 2 Mini changes no token and cuts the first
-  replies with no code block from 385 to 18 of 834 on an outside lab's recipe (Section 4.8b). It fixes the output,
-  not the habit, and we claim no task gain from it.
-- **Repair inside the weights: shown on a sealed block and on the model's own histories, after this report.** Later
-  work has a weights edit that is a fix of the give-up habit at the return turn: fewer give-up replies on a sealed
-  block and on the file's own histories, no harm found at the turn where the tool is absent, and none found with a
-  simulated user. (At the return turn of BFCL miss_func, a tool that was withheld is back in the tool list; a give-up
-  reply still says that the tool is absent or that the task cannot be done.) The edit is in a research file, not in
-  a release. Its unedited base file is the candidate map of Section 4.10, which misses the returned tool more often
-  than the shipped file [E7.1] and gives more give-up replies (231 against 57 on the sealed block below). On a sealed
-  block of 1,200 entries, each replayed on two recorded histories, the edit cuts the give-up replies by about half
-  against the base file (117 against 231 of 2,400 replies), and it also beats a placebo edit of the same size in the
-  same places (117 against 191). In a read of 600 new entries where each file makes its own history (a scripted
-  benchmark loop, not people), the counts are 22 against 75 for the base file and 22 against 60 for the placebo. A
-  read with a simulated user (tau3-bench telecom, 114 tasks, two seeds, a margin of 8 points, one fit per file) found
-  no harm in the tasks passed or in the hand-overs to a human agent. That benchmark has no return turn, so it looks
-  only for side effects, and a harm smaller than 8 points can pass. Each of these reads was scored once, with its
-  pass lines written before the read. Limits: on the sealed replay the edited file does not reach the shipped file
-  (117 against 57 give-up replies); one model family; with the simulated user, one benchmark domain, no placebo arm,
-  a test build and not a release build, and a simulator, not a person. The data and the method come with a separate
-  paper.
+- **Repair outside the weights is shown, at two layers.** The prompt: a 141-word tool rule, confirmed on held-out
+  tau3-bench telecom tasks and on a second seed, with its cost on BFCL measured (Table H5). The serving stack: patch
+  0050 for Inkling 2 Mini changes no token and cuts the first replies with no code block from 385 to 18 of 834 on an
+  outside lab's recipe (Section 4.8b; the weights are not changed).
+- **Repair inside the weights is shown in later work, in a research file (not a release).** The weights edit is a
+  fix of the give-up habit at the return turn: fewer give-up replies on a sealed block and on the file's own
+  histories, no harm found at the turn where the tool is absent, and none found with a simulated user. (Return turn:
+  a withheld tool is back in the tool list.) Of 2,400 replies on the sealed block, 117 give up with the edit, 231
+  with its unedited base file (a candidate map, not the shipped file) and 191 with a placebo edit of the same size.
+  Limits: the edit does not reach the shipped file (117 against 57); one model family; the simulated-user read is
+  tau3-bench telecom, 114 tasks, two seeds, a margin of 8 points, one fit per file. All counts, terms and limits:
+  [`evidence/LATER-WORK.md`](evidence/LATER-WORK.md).
 
-Every number cites a row of [`evidence/EVIDENCE.md`](evidence/EVIDENCE.md) as [E#.#], and every claim is judged by a
-line written before its run ([`evidence/LINES.md`](evidence/LINES.md)).
+In the paper, every number cites a row of [`evidence/EVIDENCE.md`](evidence/EVIDENCE.md) as [E#.#], and every claim
+is judged by a line written before its run ([`evidence/LINES.md`](evidence/LINES.md)).
 
 ## Read more
 
